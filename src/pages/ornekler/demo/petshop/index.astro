@@ -309,9 +309,13 @@ const marquee = ['Mama', 'Ödül', 'Kum', 'Oyuncak', 'Tasma', 'Vitamin', 'Akvary
   .svc p { color: var(--brown); }
 
   .gal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-  @media (min-width: 900px) { .gal { grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1fr 1fr; } .gal figure:first-child { grid-row: span 2; } }
   .gal figure { margin: 0; border-radius: 1.6rem; overflow: hidden; aspect-ratio: 1; }
-  @media (min-width: 900px) { .gal figure:first-child { aspect-ratio: auto; } .gal figure:last-child { grid-column: span 2; aspect-ratio: auto; height: 100%; } }
+  @media (min-width: 900px) {
+    .gal { grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: repeat(2, clamp(13rem, 18vw, 19rem)); }
+    .gal figure { aspect-ratio: auto; height: 100%; }
+    .gal figure:first-child { grid-row: span 2; }
+    .gal figure:last-child { grid-column: span 2; }
+  }
   .gal img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s; }
   .gal figure:hover img { transform: scale(1.06); }
 
