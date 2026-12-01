@@ -209,7 +209,7 @@ const marquee = ['Mama', 'Ödül', 'Kum', 'Oyuncak', 'Tasma', 'Vitamin', 'Akvary
   .hdr__nav a:hover { color: var(--orange); }
   @media (min-width: 900px) { .hdr__nav { display: flex; } }
 
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.2rem; padding: 0.6rem 1.6rem; border-radius: 999px; font-weight: 800; text-decoration: none; transition: transform 0.25s, background-color 0.25s, box-shadow 0.25s; border: 2px solid transparent; }
+  .btn { white-space: nowrap; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 3.2rem; padding: 0.6rem 1.6rem; border-radius: 999px; font-weight: 800; text-decoration: none; transition: transform 0.25s, background-color 0.25s, box-shadow 0.25s; border: 2px solid transparent; }
   .btn:hover { transform: translateY(-2px); }
   .btn--primary { background: var(--orange); color: #fff; box-shadow: 0 12px 30px -10px rgba(255, 122, 61, 0.7); }
   .btn--primary:hover { background: var(--orange-d); }
@@ -217,6 +217,7 @@ const marquee = ['Mama', 'Ödül', 'Kum', 'Oyuncak', 'Tasma', 'Vitamin', 'Akvary
   .btn--ghost:hover { background: var(--ink); color: #fff; }
   .btn--wa { background: #25d366; color: #fff; min-height: 2.8rem; padding-inline: 1.2rem; font-size: 0.95rem; }
   .btn--light { background: #fff; color: var(--ink); }
+  @media (max-width: 640px) { .hdr .btn--wa { display: none; } .logo { font-size: 1.25rem; } }
 
   .hero { padding: clamp(2.5rem, 2rem + 4vw, 5.5rem) 0 clamp(3rem, 2rem + 4vw, 6rem); overflow: hidden; }
   .hero__in { display: grid; gap: 3rem; align-items: center; }

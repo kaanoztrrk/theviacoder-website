@@ -267,7 +267,7 @@ const marquee = ['Kilo y√∂netimi', 'Sporcu beslenmesi', 'Gebelik ve emzirme', '√
   .hdr__nav a:hover { color: var(--sage); }
   @media (min-width: 960px) { .hdr__nav { display: flex; } }
 
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.2rem; padding: 0.6rem 1.6rem; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1.5px solid transparent; cursor: pointer; font-size: 1rem; font-family: inherit; transition: background-color 0.25s, color 0.25s, transform 0.25s; }
+  .btn { white-space: nowrap; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 3.2rem; padding: 0.6rem 1.6rem; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1.5px solid transparent; cursor: pointer; font-size: 1rem; font-family: inherit; transition: background-color 0.25s, color 0.25s, transform 0.25s; }
   .btn:hover { transform: translateY(-2px); }
   .btn--dark { background: var(--forest); color: #fff; min-height: 2.8rem; }
   .btn--sage { background: var(--sage); color: #fff; }
@@ -275,6 +275,7 @@ const marquee = ['Kilo y√∂netimi', 'Sporcu beslenmesi', 'Gebelik ve emzirme', '√
   .btn--line { border-color: var(--forest); }
   .btn--line:hover { background: var(--forest); color: #fff; }
   .btn--light { background: #fff; color: var(--forest); }
+  @media (max-width: 640px) { .hdr .btn--dark { min-height: 2.5rem; padding-inline: 1rem; font-size: 0.9rem; } .logo { font-size: 1.1rem; } }
 
   .eyebrow { color: var(--sage); font-weight: 600; font-size: 0.95rem; }
   .eyebrow--light { color: var(--peach); }
