@@ -1,0 +1,71 @@
+---
+// Kendi ürünlerimiz: büyük telefon ekranlı satırlar.
+import { products, statusLabel } from '../data/products';
+import type { Lang } from '../data/site';
+import NexusOrb from './NexusOrb.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const shots: Record<string, string[]> = {
+  jarly: ['/assets/image/jarly/app-home.webp', '/assets/image/jarly/app-jars.webp'],
+  zeroly: ['/assets/image/zeroly/app-home.webp', '/assets/image/zeroly/app-plan.webp'],
+  pennyroom: ['/assets/image/pennyroom/screen-room.png', '/assets/image/pennyroom/screen-shop.png'],
+};
+---
+<div class="pr">
+  {products.map((p, i) => (
+    <article class="pr__item" id={p.id} data-reveal>
+      <div class="pr__text">
+        <div class="pr__meta">
+          <img class="pr__icon" src={p.icon} alt="" width="56" height="56" loading="lazy" />
+          <span class={`status status--${p.status}`}>{statusLabel[p.status][lang]}</span>
+        </div>
+        <p class="pr__kind">{String(i + 1).padStart(2, '0')} / {p.kind[lang]}</p>
+        <h2 class="h2">{p.name}</h2>
+        <p class="pr__line">{p.line[lang]}</p>
+        <p class="muted measure">{p.about[lang]}</p>
+        <div class="pr__links">
+          {p.store && <a class="btn btn--accent" href={p.store} target="_blank" rel="noopener" data-magnetic>Google Play</a>}
+          {p.page && <a class="btn" href={p.page} data-magnetic>{tr ? 'Ürün sayfası' : 'Product page'}</a>}
+        </div>
+      </div>
+      <div class="pr__stage">
+        {p.id === 'nexus' ? <NexusOrb lang={lang} compact /> : shots[p.id] ? shots[p.id].map((s, k) => (
+          <img class={`pr__phone pr__phone--${k}`} src={s} alt={k === 0 ? `${p.name} ${tr ? 'ekranı' : 'screen'}` : ''} loading="lazy" width="540" height="1200" />
+        )) : (
+          <img class="pr__solo" src={p.icon} alt="" loading="lazy" />
+        )}
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .pr { display: grid; gap: clamp(4rem, 3rem + 5vw, 8rem); }
+  .pr__item { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 960px) {
+    .pr__item { grid-template-columns: 1fr 1fr; gap: 5rem; }
+    .pr__item:nth-child(even) .pr__stage { order: -1; }
+  }
+  .pr__text { display: grid; gap: 1.1rem; justify-items: start; }
+  .pr__meta { display: flex; align-items: center; gap: 1rem; }
+  .pr__icon { width: 3.5rem; height: 3.5rem; border-radius: 1rem; }
+  .pr__kind { color: var(--accent-2); font-size: var(--step--1); font-weight: 560; }
+  .pr__line { font-size: var(--step-1); font-weight: 520; }
+  .pr__links { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.6rem; }
+  .pr__stage {
+    position: relative; aspect-ratio: 1.05; border-radius: 2rem; overflow: hidden;
+    background: radial-gradient(70% 70% at 50% 60%, rgba(61, 107, 255, 0.28), transparent 70%), var(--surface);
+    border: 1px solid var(--line);
+  }
+  .pr__phone {
+    position: absolute; width: 38%; height: auto; border-radius: 1.6rem; top: 12%;
+    border: 6px solid #111827; box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.7);
+    transition: transform 0.8s var(--ease);
+  }
+  .pr__phone--0 { left: 16%; transform: rotate(-6deg); z-index: 2; }
+  .pr__phone--1 { right: 14%; top: 20%; transform: rotate(5deg); }
+  .pr__item:hover .pr__phone--0 { transform: rotate(-9deg) translateY(-12px); }
+  .pr__item:hover .pr__phone--1 { transform: rotate(8deg) translateY(-6px); }
+  .pr__solo { position: absolute; inset: 0; margin: auto; width: 34%; border-radius: 22%; box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.7); }
+</style>

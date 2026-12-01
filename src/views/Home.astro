@@ -1,0 +1,366 @@
+---
+import Base from '../layouts/Base.astro';
+import FluidBg from '../components/FluidBg.astro';
+import PricingCards from '../components/PricingCards.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBig from '../components/CtaBig.astro';
+import NexusOrb from '../components/NexusOrb.astro';
+import { faq } from '../data/faq';
+import { pricing } from '../data/packages';
+import { routes, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const R = routes;
+
+const c = tr
+  ? {
+      title: 'theviacoder Studio · Mobil uygulama ve web sitesi',
+      desc: 'theviacoder Studio mobil uygulamalar, web siteleri ve yönetim panelleri tasarlar, yazar ve yayınlar. Web siteleri 9.900 TL’den, 5 ila 10 iş gününde yayında.',
+      kicker: 'Mobil uygulama ve web stüdyosu',
+      h1a: 'Fikirden yayına', h1b: 'dijital ürünler.',
+      lede: 'Uygulamalar, web siteleri ve yönetim panelleri tasarlıyor, yazıyor ve yayına alıyoruz. Kendi ürünlerimiz Google Play’de.',
+      cta1: 'Projeye başla', cta2: 'İşlerimizi gör',
+      facts: [['4', 'kendi uygulamamız'], ['4 dil', 'Fema sitesinde, Arapça dahil'], ['5–10', 'iş gününde web sitesi']],
+      scroll: 'Kaydır',
+      marquee: ['Mobil Uygulama', 'Web Sitesi', 'UI / UX Tasarım', 'Yönetim Paneli', 'ERP', 'Flutter'],
+      aboutK: 'Stüdyo',
+      about: 'Küçük ve odaklı bir stüdyoyuz. Kendi uygulamalarımızı yapıp yayınlıyor, aynı özeni işletmelerin web sitelerine ve yönetim sistemlerine taşıyoruz. Süslü sözler yerine çalışan, hızlı ve bakımı kolay ürünler.',
+      aboutLink: 'Ürünlerimizi tanıyın',
+      svcK: 'Hizmetler', svcH: 'Ne yapıyoruz?',
+      services: [
+        ['Mobil uygulamalar', 'Flutter ile Android ve iOS. Tasarımdan mağaza yayınına.', ['Flutter', 'iOS', 'Android'], '/assets/image/jarly/app-home.webp', R.services.tr + '#mobil'],
+        ['Web siteleri', 'İşletmeler için hızlı, mobil uyumlu tanıtım siteleri.', ['Paketli', 'TR / EN', 'SEO'], '/assets/image/work/demo-petshop.png', R.services.tr + '#web'],
+        ['Yönetim paneli ve ERP', 'Stok, sipariş, bayi ve müşteri takibi tek sistemde.', ['ERP', 'Portal', 'Rapor'], '/assets/image/zeroly/app-plan.webp', R.services.tr + '#panel'],
+        ['Arayüz tasarımı', 'Kullanması kolay, markaya uygun ekranlar ve prototipler.', ['UI', 'UX', 'Prototip'], '/assets/image/pennyroom/screen-room.png', R.services.tr],
+      ],
+      workK: 'Seçili işler', workH: 'Yaptıklarımız.', workAll: 'Tüm işler',
+      work: [
+        { name: 'Fema LPG', kind: 'ERP, bayi portalı, web sitesi', body: 'Bir oto parça üreticisi için stok, sipariş, üretim ve seri no takibi yapan ERP, bayi portalı ve dört dilli web sitesi.', img: '/assets/image/work/fema-site.png', href: R.fema.tr, tone: '#0f1a3a' },
+        { name: 'Jarly', kind: 'Mobil uygulama, bütçe', body: 'Geliri kanıtlanmış bir bütçe modelinin kovalarına bölen uygulama. Google Play’de yayında.', phones: ['/assets/image/jarly/app-home.webp', '/assets/image/jarly/app-jars.webp'], href: '/jarly/', tone: '#0b1e2e' },
+        { name: 'Zeroly', kind: 'Mobil uygulama, borç planı', body: 'Kartları ve kredileri tek bir tarihe çevirir: borçsuz kalacağın ay.', phones: ['/assets/image/zeroly/app-home.webp', '/assets/image/zeroly/app-plan.webp'], href: '/zeroly/', tone: '#0f1d17' },
+        { name: 'Pennyroom', kind: 'Mobil oyun, birikim', body: 'Düzenli birikimi piksel bir odayı döşeyen sıcak bir oyuna çevirir.', phones: ['/assets/image/pennyroom/screen-room.png', '/assets/image/pennyroom/screen-shop.png'], href: '/pennyroom/', tone: '#1f1428' },
+      ],
+      view: 'İncele',
+      procK: 'Süreç', procH: 'Bir web sitesi dört adımda yayında.',
+      steps: [
+        ['Tanışma', '15 dakikalık bir görüşme. Ne istediğinizi dinler, paketi birlikte seçeriz.'],
+        ['İçerik', 'Size sabit bir liste veririz: logo, metin, fotoğraf. Ücretin yarısı bu adımda ödenir.'],
+        ['Tasarım', 'İçerik tamamlanınca 5 ila 10 iş günü içinde siteniz hazır. Düzeltmeleri toplu bir listeyle istersiniz.'],
+        ['Yayın', 'Onayınızla site açılır, kalan yarı ödenir. Alan adı sizin adınıza kayıtlıdır.'],
+      ],
+      priceK: 'Paketler', priceH: 'Fiyatlar açık.', priceP: 'Tanıtım siteleri için üç paket. Neyin dahil olduğu ve ne kadar sürdüğü en baştan yazılı.',
+      faqK: 'SSS', faqH: 'Sık sorulanlar', faqAll: 'Tüm sorular',
+    }
+  : {
+      title: 'theviacoder Studio · Mobile apps and websites',
+      desc: 'theviacoder Studio designs, builds and ships mobile apps, websites and admin panels. Websites start at $790 and go live in 5 to 10 business days.',
+      kicker: 'Mobile app and web studio',
+      h1a: 'Digital products,', h1b: 'from idea to launch.',
+      lede: 'We design, build and ship apps, websites and admin panels. Our own products are live on Google Play.',
+      cta1: 'Start a project', cta2: 'See our work',
+      facts: [['4', 'apps of our own'], ['4 languages', 'on the Fema site, Arabic included'], ['5–10', 'business days for a website']],
+      scroll: 'Scroll',
+      marquee: ['Mobile Apps', 'Websites', 'UI / UX Design', 'Admin Panels', 'ERP', 'Flutter'],
+      aboutK: 'Studio',
+      about: 'We are a small, focused studio. We build and ship our own apps, and bring the same care to websites and business systems for our clients. Working, fast, easy-to-maintain products instead of big words.',
+      aboutLink: 'Meet our products',
+      svcK: 'Services', svcH: 'What we do',
+      services: [
+        ['Mobile apps', 'Android and iOS with Flutter. From design to store release.', ['Flutter', 'iOS', 'Android'], '/assets/image/jarly/app-home.webp', R.services.en + '#mobil'],
+        ['Websites', 'Fast, mobile-ready websites for businesses.', ['Packages', 'EN / TR', 'SEO'], '/assets/image/work/demo-petshop.png', R.services.en + '#web'],
+        ['Admin panels and ERP', 'Stock, orders, dealers and customers in one system.', ['ERP', 'Portal', 'Reports'], '/assets/image/zeroly/app-plan.webp', R.services.en + '#panel'],
+        ['Interface design', 'Easy-to-use screens and prototypes that fit your brand.', ['UI', 'UX', 'Prototype'], '/assets/image/pennyroom/screen-room.png', R.services.en],
+      ],
+      workK: 'Selected work', workH: 'What we built.', workAll: 'All work',
+      work: [
+        { name: 'Fema LPG', kind: 'ERP, dealer portal, website', body: 'An ERP for stock, orders, production and serial numbers, a dealer portal and a four-language website for an auto parts manufacturer.', img: '/assets/image/work/fema-site.png', href: R.fema.en, tone: '#0f1a3a' },
+        { name: 'Jarly', kind: 'Mobile app, budgeting', body: 'Splits your income into the buckets of a proven budget model. Live on Google Play.', phones: ['/assets/image/jarly/app-home.webp', '/assets/image/jarly/app-jars.webp'], href: '/jarly/', tone: '#0b1e2e' },
+        { name: 'Zeroly', kind: 'Mobile app, debt payoff', body: 'Turns your cards and loans into one date: the month you are debt-free.', phones: ['/assets/image/zeroly/app-home.webp', '/assets/image/zeroly/app-plan.webp'], href: '/zeroly/', tone: '#0f1d17' },
+        { name: 'Pennyroom', kind: 'Mobile game, saving', body: 'Turns regular saving into a cozy game of furnishing a pixel-art room.', phones: ['/assets/image/pennyroom/screen-room.png', '/assets/image/pennyroom/screen-shop.png'], href: '/pennyroom/', tone: '#1f1428' },
+      ],
+      view: 'View',
+      procK: 'Process', procH: 'A website goes live in four steps.',
+      steps: [
+        ['Intro', 'A 15-minute call. We listen and pick the right package together.'],
+        ['Content', 'You get a fixed list: logo, text, photos. Half the fee is paid at this step.'],
+        ['Design', 'Once content is complete, your site is ready in 5 to 10 business days. You send one combined list of changes.'],
+        ['Launch', 'With your approval the site goes live and the rest is paid. The domain is in your name.'],
+      ],
+      priceK: 'Pricing', priceH: 'Open prices.', priceP: 'Three packages for business websites. What is included and how long it takes, written down from the start.',
+      faqK: 'FAQ', faqH: 'Questions people ask', faqAll: 'All questions',
+    };
+
+const homeFaq = faq[lang].filter((q) => q.home);
+const loop = [...c.marquee, ...c.marquee];
+---
+<Base lang={lang} page="home" title={c.title} description={c.desc}>
+  <section class="hero" data-hero>
+    <FluidBg />
+    <div class="wrap hero__inner">
+      <p class="kicker" data-reveal>{c.kicker}</p>
+      <h1 class="hero__title" data-split>{c.h1a}<br /><span class="serif">{c.h1b}</span></h1>
+      <div class="hero__row">
+        <p class="lede" data-reveal>{c.lede}</p>
+        <div class="hero__actions" data-reveal>
+          <a class="btn btn--accent" href={R.contact[lang]} data-magnetic>{c.cta1}<span class="btn__dot"></span></a>
+          <a class="btn" href={R.work[lang]} data-magnetic>{c.cta2}</a>
+        </div>
+      </div>
+      <dl class="hero__facts" data-reveal>
+        {c.facts.map(([n, l]) => (<div><dt>{n}</dt><dd>{l}</dd></div>))}
+        <div class="hero__scroll" aria-hidden="true"><span></span>{c.scroll}</div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="marquee" role="presentation">
+    <div class="marquee__track" aria-hidden="true">
+      {loop.map((w, i) => (<span class:list={['marquee__item', { 'is-outline': i % 2 === 1 }]}>{w}<i>✦</i></span>))}
+    </div>
+  </div>
+
+  <section class="section about">
+    <div class="wrap about__grid">
+      <p class="kicker" data-reveal>{c.aboutK}</p>
+      <div>
+        <p class="about__text" data-scrub>{c.about}</p>
+        <a class="link-arrow" href={R.products[lang]} data-reveal>{c.aboutLink}<span aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div><p class="kicker" data-reveal>{c.svcK}</p><h2 class="h2 head-gap" data-split>{c.svcH}</h2></div>
+      </div>
+      <div class="svc" data-hover-list>
+        <div class="hover-float" aria-hidden="true"><img src={c.services[0][3] as string} alt="" /></div>
+        {c.services.map(([t, d, tags, img, href], i) => (
+          <a class="svc__row" href={href as string} data-img={img} data-reveal data-cursor={c.view}>
+            <span class="svc__num">0{i + 1}</span>
+            <span class="svc__title">{t}</span>
+            <span class="svc__desc">{d}</span>
+            <span class="svc__tags">{(tags as string[]).map((g) => <span>{g}</span>)}</span>
+            <span class="svc__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div><p class="kicker" data-reveal>{c.workK}</p><h2 class="h2 head-gap" data-split>{c.workH}</h2></div>
+        <a class="link-arrow work__all" href={R.work[lang]} data-reveal>{c.workAll}<span aria-hidden="true"></span></a>
+      </div>
+      <div class="stack" data-stack>
+        {c.work.map((w, i) => (
+          <a class="work" href={w.href} style={`--tone:${w.tone}; --i:${i}`} data-cursor={c.view}>
+            <div class="work__text">
+              <span class="work__count">{String(i + 1).padStart(2, '0')} / {String(c.work.length).padStart(2, '0')}</span>
+              <h3 class="work__name">{w.name}</h3>
+              <p class="work__kind">{w.kind}</p>
+              <p class="work__body">{w.body}</p>
+            </div>
+            <div class="work__media">
+              {w.img && <img class="work__shot" src={w.img} alt={w.name} loading="lazy" />}
+              {w.phones && w.phones.map((p, k) => (
+                <img class={`work__phone work__phone--${k}`} src={p} alt={k === 0 ? w.name : ''} loading="lazy" width="540" height="1200" />
+              ))}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section nexus">
+    <div class="wrap nexus__grid">
+      <div class="nexus__text">
+        <p class="kicker" data-reveal>Nexus AI</p>
+        <h2 class="h2" data-split>{tr ? 'Stüdyonun yapay zekâ asistanı.' : 'The studio’s own AI assistant.'}</h2>
+        <p class="lede" data-reveal>{tr
+          ? 'Nexus’u kendimiz yazdık ve her gün onunla çalışıyoruz. Telefonda sesle konuşur, projeleri ve takvimi bilir; bilgisayar açıkken kod işlerini devralır.'
+          : 'We built Nexus ourselves and work with it every day. It talks by voice on the phone, knows our projects and calendar, and takes over coding work when the computer is on.'}</p>
+        <ul class="nexus__list" data-reveal>
+          {(tr
+            ? ['Güç tuşuna basılı tutunca açılır, Türkçe konuşur', 'Projeleri, takvimi ve kaldığımız yeri hatırlar', 'Kodu okur, testleri çalıştırır', 'Güncellemeleri kendisi derleyip yayınlar']
+            : ['Opens from the power button, speaks Turkish', 'Remembers projects, calendar and where we left off', 'Reads code and runs tests', 'Builds and ships updates on its own']
+          ).map((t) => <li>{t}</li>)}
+        </ul>
+        <p class="nexus__hint muted" data-reveal>{tr ? 'İşinize özel bir yapay zekâ asistanı mı istiyorsunuz? Konuşalım.' : 'Want an AI assistant built for your business? Let’s talk.'}</p>
+      </div>
+      <div data-reveal><NexusOrb lang={lang} /></div>
+    </div>
+  </section>
+
+  <section class="proc section--alt" data-horizontal>
+    <div class="proc__head wrap">
+      <div><p class="kicker">{c.procK}</p><h2 class="h2 head-gap">{c.procH}</h2></div>
+      <span class="proc__bar"><i data-progress></i></span>
+    </div>
+    <div class="proc__viewport">
+      <ol class="proc__track" data-track>
+        {c.steps.map(([t, d], i) => (
+          <li class="proc__step">
+            <span class="proc__num">0{i + 1}</span>
+            <h3 class="proc__title">{t}</h3>
+            <p class="muted">{d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div><p class="kicker" data-reveal>{c.priceK}</p><h2 class="h2 head-gap" data-split>{c.priceH}</h2></div>
+        <p class="lede" data-reveal>{c.priceP}</p>
+      </div>
+      <PricingCards lang={lang} />
+      <p class="note muted" data-reveal>{pricing[lang].gift} {pricing[lang].currencyNote}</p>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap faq-grid">
+      <div>
+        <p class="kicker" data-reveal>{c.faqK}</p>
+        <h2 class="h2 head-gap" data-split>{c.faqH}</h2>
+        <a class="link-arrow" href={R.faq[lang]} data-reveal>{c.faqAll}<span aria-hidden="true"></span></a>
+      </div>
+      <FaqList items={homeFaq} />
+    </div>
+  </section>
+
+  <CtaBig lang={lang} />
+</Base>
+
+<style>
+  .head-gap { margin-top: 1.2rem; }
+
+  .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; }
+  .hero__inner { position: relative; z-index: 1; display: grid; gap: 2rem; padding-block: 8rem 2.5rem; }
+  .hero__title { font-size: clamp(3.2rem, 1.2rem + 8.2vw, 11rem); font-weight: 800; font-stretch: 115%; letter-spacing: -0.055em; line-height: 0.9; }
+  .hero__title .serif { font-weight: 250; }
+  .hero__row { display: grid; gap: 1.6rem; align-items: end; }
+  @media (min-width: 900px) { .hero__row { grid-template-columns: 1fr auto; } }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .hero__facts { margin: 1.5rem 0 0; padding-top: 1.6rem; border-top: 1px solid var(--line-2); display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem 2rem; }
+  @media (min-width: 900px) { .hero__facts { grid-template-columns: repeat(3, auto) 1fr; gap: 3.5rem; } }
+  .hero__facts div { display: flex; align-items: baseline; gap: 0.7rem; }
+  .hero__facts dt { white-space: nowrap; font-size: var(--step-2); font-weight: 760; font-stretch: 110%; letter-spacing: -0.04em; }
+  .hero__facts dd { margin: 0; color: var(--muted); font-size: var(--step--1); max-width: 12ch; line-height: 1.3; }
+  .hero__facts .hero__scroll { justify-self: end; align-items: center; color: var(--muted); font-size: var(--step--1); }
+  .hero__scroll span { position: relative; width: 1.5rem; height: 2.4rem; border: 1px solid var(--line-2); border-radius: 999px; }
+  .hero__scroll span::after { content: ''; position: absolute; left: 50%; top: 0.45rem; width: 3px; height: 0.5rem; border-radius: 3px; background: var(--text); translate: -50% 0; animation: wheel 1.8s var(--ease) infinite; }
+  @keyframes wheel { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(0.9rem); } }
+  @media (max-width: 899px) { .hero__facts .hero__scroll { display: none; } }
+
+  .marquee { overflow: hidden; border-block: 1px solid var(--line); padding-block: clamp(1.2rem, 1rem + 1vw, 2rem); }
+  .marquee__track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+  .marquee:hover .marquee__track { animation-play-state: paused; }
+  .marquee__item {
+    display: inline-flex; align-items: center; gap: clamp(1.5rem, 1rem + 2vw, 3rem); padding-right: clamp(1.5rem, 1rem + 2vw, 3rem);
+    font-size: clamp(2.2rem, 1.4rem + 3.6vw, 5rem); font-weight: 800; font-stretch: 112%; letter-spacing: -0.04em; white-space: nowrap; line-height: 1.1;
+  }
+  .marquee__item.is-outline { color: transparent; -webkit-text-stroke: 1.2px var(--muted); }
+  .marquee__item i { font-style: normal; font-size: 0.45em; color: var(--accent); -webkit-text-stroke: 0; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  .about__grid { display: grid; gap: 2rem; }
+  @media (min-width: 900px) { .about__grid { grid-template-columns: 1fr 3fr; } }
+  .about__text { font-size: clamp(1.7rem, 1.1rem + 2.4vw, 3.4rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.15; }
+
+  .link-arrow { display: inline-flex; align-items: center; gap: 0.8rem; margin-top: 2rem; font-weight: 600; }
+  .link-arrow span { position: relative; width: 2.6rem; height: 1px; background: currentColor; transition: width 0.4s var(--ease); }
+  .link-arrow span::after { content: ''; position: absolute; right: 0; top: -3.5px; width: 8px; height: 8px; border-top: 1px solid; border-right: 1px solid; rotate: 45deg; }
+  .link-arrow:hover span { width: 3.6rem; }
+  .work__all { justify-self: end; margin-top: 0; }
+
+  .svc { position: relative; border-top: 1px solid var(--line); }
+  .hover-float {
+    position: absolute; left: 0; top: 0; z-index: 5; width: 18rem; aspect-ratio: 4 / 3; margin: -6.75rem 0 0 -9rem;
+    border-radius: 1rem; overflow: hidden; pointer-events: none; opacity: 0; transform: scale(0.8);
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+  }
+  .hover-float img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .svc__row { position: relative; display: grid; grid-template-columns: 3rem 1fr auto; align-items: center; gap: 0.6rem 1.5rem; padding: clamp(1.6rem, 1.2rem + 1.5vw, 2.6rem) 0; border-bottom: 1px solid var(--line); }
+  .svc__row::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(61, 107, 255, 0.12), transparent 70%); opacity: 0; transition: opacity 0.4s; }
+  .svc__row:hover::before { opacity: 1; }
+  .svc__num { color: var(--muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+  .svc__title { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.6rem); font-weight: 720; font-stretch: 108%; letter-spacing: -0.04em; line-height: 1; transition: transform 0.5s var(--ease), color 0.3s; }
+  .svc__row:hover .svc__title { transform: translateX(1rem); color: var(--accent-2); }
+  .svc__desc { grid-column: 2; color: var(--muted); max-width: 44ch; }
+  .svc__tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .svc__tags span { font-size: 0.8rem; padding: 0.25rem 0.75rem; border: 1px solid var(--line-2); border-radius: 999px; color: var(--muted); }
+  .svc__arrow { grid-column: 3; grid-row: 1 / span 3; width: 3.4rem; height: 3.4rem; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; transition: background-color 0.3s, transform 0.5s var(--ease), border-color 0.3s; }
+  .svc__row:hover .svc__arrow { background: var(--accent); border-color: var(--accent); transform: rotate(45deg); }
+  @media (min-width: 1100px) {
+    .svc__row { grid-template-columns: 4rem 1.3fr 1fr auto auto; }
+    .svc__desc, .svc__tags { grid-column: auto; }
+    .svc__arrow { grid-column: auto; grid-row: auto; }
+  }
+
+  .stack { display: grid; gap: 2rem; }
+  .work {
+    position: sticky; top: calc(6rem + var(--i) * 1.2rem);
+    display: grid; gap: 2rem; min-height: min(78vh, 44rem); overflow: hidden;
+    padding: clamp(1.6rem, 1rem + 2.5vw, 3.2rem); border-radius: 2rem;
+    background: radial-gradient(90% 90% at 85% 100%, rgba(61, 107, 255, 0.22), transparent 60%), var(--tone);
+    border: 1px solid var(--line); transform-origin: center top;
+  }
+  @media (min-width: 960px) { .work { grid-template-columns: 0.9fr 1.3fr; align-items: center; } }
+  .work__text { display: grid; gap: 1rem; align-content: start; }
+  .work__count { color: var(--muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+  .work__name { font-size: clamp(2.6rem, 1.6rem + 4vw, 5.6rem); font-weight: 800; font-stretch: 112%; letter-spacing: -0.05em; }
+  .work__kind { color: var(--accent-2); font-weight: 560; }
+  .work__body { color: #c3cbe0; max-width: 38ch; }
+  .work__media { position: relative; height: 100%; min-height: 20rem; }
+  .work__shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; border-radius: 1.2rem; border: 1px solid var(--line-2); box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.8); transition: transform 0.9s var(--ease); }
+  .work:hover .work__shot { transform: scale(1.03); }
+  .work__phone { position: absolute; width: min(40%, 15rem); height: auto; top: 50%; border-radius: 1.6rem; border: 6px solid #0b0f1a; box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.75); transition: transform 0.9s var(--ease); }
+  .work__phone--0 { left: 14%; transform: translateY(-50%) rotate(-7deg); z-index: 2; }
+  .work__phone--1 { right: 12%; transform: translateY(-44%) rotate(6deg); }
+  .work:hover .work__phone--0 { transform: translateY(-54%) rotate(-10deg); }
+  .work:hover .work__phone--1 { transform: translateY(-46%) rotate(9deg); }
+
+  .proc { padding-block: clamp(5rem, 3rem + 6vw, 8rem); overflow: hidden; }
+  .proc__head { display: grid; gap: 2rem; margin-bottom: 3rem; }
+  .proc__head .h2 { max-width: 16ch; }
+  .proc__bar { display: none; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .proc__bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+  .proc__track { list-style: none; margin: 0; padding: 0 var(--gutter); display: grid; gap: 1.2rem; }
+  .proc__step { position: relative; padding: 2rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); display: grid; gap: 1rem; align-content: start; }
+  .proc__num { font-size: clamp(4rem, 3rem + 4vw, 8rem); font-weight: 800; line-height: 0.85; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1.2px var(--accent-2); }
+  .proc__title { font-size: var(--step-2); font-weight: 720; letter-spacing: -0.03em; }
+  @media (min-width: 960px) {
+    .proc { height: 100vh; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 3rem; }
+    .proc__head { grid-template-columns: 1fr 22rem; align-items: end; margin-bottom: 0; }
+    .proc__bar { display: block; }
+    .proc__track { display: flex; gap: 1.5rem; width: max-content; padding-left: max(var(--gutter), calc((100vw - var(--max)) / 2)); padding-right: 20vw; }
+    .proc__step { width: clamp(22rem, 30vw, 30rem); min-height: 24rem; padding: 2.6rem; }
+  }
+
+  .note { margin-top: 2rem; font-size: var(--step--1); }
+
+  .nexus { overflow: hidden; }
+  .nexus__grid { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 960px) { .nexus__grid { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  .nexus__text { display: grid; gap: 1.4rem; }
+  .nexus__list { list-style: none; margin: 0.4rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .nexus__list li { display: flex; gap: 0.9rem; align-items: center; padding: 0.95rem 0; border-bottom: 1px solid var(--line); font-weight: 520; }
+  .nexus__list li::before { content: ''; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px var(--accent); }
+  .nexus__hint { font-size: var(--step--1); }
+
+  .faq-grid { display: grid; gap: 2.5rem; }
+  @media (min-width: 960px) { .faq-grid { grid-template-columns: 1fr 1.6fr; gap: 5rem; } }
+</style>

@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ProductRows from '../components/ProductRows.astro';
+import CtaBig from '../components/CtaBig.astro';
+import type { Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const c = tr
+  ? {
+      title: 'Ürünler',
+      desc: 'theviacoder Studio’nun kendi mobil uygulamaları: Jarly, WordV, Zeroly ve Pennyroom.',
+      h1: 'Kendi yaptığımız, kendi yayınladığımız uygulamalar.',
+      lede: 'Her birini fikirden mağazaya kadar biz götürdük. Müşterilerimize önerdiğimiz her yöntemi önce burada deniyoruz.',
+      note: 'Para alışkanlıklarını değiştiren küçük, sade uygulamalar yapıyoruz. Reklam yok, hesap açma zorunluluğu yok, veriler cihazda kalır.',
+    }
+  : {
+      title: 'Products',
+      desc: 'theviacoder Studio’s own mobile apps: Jarly, WordV, Zeroly and Pennyroom.',
+      h1: 'Apps we made and ship ourselves.',
+      lede: 'We took each of them from idea to store. Every method we suggest to clients is tried here first.',
+      note: 'We make small, calm apps that change money habits. No ads, no forced accounts, data stays on the device.',
+    };
+---
+<Base lang={lang} page="products" title={c.title} description={c.desc}>
+  <PageHead title={c.h1} lede={c.lede} line="apps" />
+  <section class="section">
+    <div class="wrap">
+      <ProductRows lang={lang} />
+      <p class="note muted">{c.note}</p>
+    </div>
+  </section>
+  <CtaBig lang={lang} />
+</Base>
+
+<style>
+  .note { margin-top: 2.5rem; max-width: 60ch; }
+</style>

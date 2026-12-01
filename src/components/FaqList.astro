@@ -1,0 +1,36 @@
+---
+import type { QA } from '../data/faq';
+interface Props { items: QA[] }
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((it, i) => (
+    <details data-reveal>
+      <summary>
+        <span class="faq__num">{String(i + 1).padStart(2, '0')}</span>
+        <span class="faq__q">{it.q}</span>
+        <span class="faq__mark" aria-hidden="true"></span>
+      </summary>
+      <div class="faq__a"><p>{it.a}</p></div>
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    list-style: none; cursor: pointer; display: grid; grid-template-columns: 3rem 1fr auto; align-items: center; gap: 1rem;
+    padding: 1.6rem 0; font-size: var(--step-1); font-weight: 600; letter-spacing: -0.015em; transition: color 0.25s;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--accent-2); }
+  .faq__num { font-size: var(--step--1); color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .faq__mark { position: relative; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--line-2); transition: background-color 0.3s, border-color 0.3s; }
+  .faq__mark::before, .faq__mark::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0.8rem; height: 1.5px; background: currentColor; translate: -50% -50%; transition: rotate 0.4s var(--ease); }
+  .faq__mark::after { rotate: 90deg; }
+  details[open] .faq__mark { background: var(--accent); border-color: var(--accent); color: #fff; }
+  details[open] .faq__mark::after { rotate: 0deg; }
+  .faq__a { padding: 0 3.6rem 1.8rem 4rem; color: var(--muted); max-width: 70ch; }
+  @media (max-width: 640px) { summary { grid-template-columns: 2.2rem 1fr auto; } .faq__a { padding: 0 0 1.6rem 3.2rem; } }
+</style>

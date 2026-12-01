@@ -1,0 +1,25 @@
+---
+// İç sayfa başlığı: hafif mavi ışıma, iri başlık, açıklama.
+interface Props { title: string; lede?: string; kicker?: string; line?: string }
+const { title, lede, kicker } = Astro.props;
+---
+<section class="ph" data-hero>
+  <div class="ph__glow" aria-hidden="true"></div>
+  <div class="wrap ph__inner">
+    {kicker && <p class="kicker" data-reveal>{kicker}</p>}
+    <h1 class="display ph__title" data-split>{title}</h1>
+    {lede && <p class="lede ph__lede" data-reveal>{lede}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .ph { position: relative; overflow: hidden; padding-block: clamp(9rem, 7rem + 6vw, 13rem) clamp(4rem, 3rem + 4vw, 7rem); }
+  .ph__glow {
+    position: absolute; right: -10%; top: -30%; width: min(900px, 90vw); aspect-ratio: 1;
+    background: radial-gradient(closest-side, rgba(61, 107, 255, 0.32), transparent); filter: blur(30px); pointer-events: none;
+  }
+  .ph__inner { position: relative; display: grid; gap: 1.8rem; }
+  .ph__title { font-size: clamp(2.8rem, 1.4rem + 5.4vw, 6.6rem); max-width: 15ch; }
+  .ph__lede { max-width: 46ch; }
+</style>

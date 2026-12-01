@@ -1,0 +1,81 @@
+---
+// Demoların ortak parçası: linkten kişiselleştirme + altta "bu bir demo" şeridi.
+// Kullanım: /ornekler/demo/petshop/?ad=Pati+Dostu&sehir=Konya&tel=05xxxxxxxxx
+// Sayfada data-p="ad|sehir|tel" olan her öğenin metni, data-p-wa / data-p-tel olan
+// linklerin adresi linkteki değerlerle değişir.
+import { analytics } from '../../data/site';
+interface Props { paket: string; accent: string; ink: string }
+const { paket, accent, ink } = Astro.props;
+---
+{analytics.goatcounter && (
+  <Fragment>
+    <script is:inline>
+      // Hangi işletmenin demosunu açtığını görmek için sayfa yoluna işletme adı eklenir
+      window.goatcounter = { path: function (p) { var a = new URLSearchParams(location.search).get('ad'); return a ? p + '?ad=' + encodeURIComponent(a) : p; } };
+    </script>
+    <script is:inline async data-goatcounter={'https://' + analytics.goatcounter + '.goatcounter.com/count'} src="https://gc.zgo.at/count.js"></script>
+  </Fragment>
+)}
+<aside class="dk" style={`--dk-accent:${accent}; --dk-ink:${ink}`}>
+  <p><strong>theviacoder Studio</strong> demosu · <span data-p="ad"></span> için hazırlandı</p>
+  <a href={`/iletisim/?paket=${paket}`} target="_blank" rel="noopener">Bu siteyi işletmeme uyarla</a>
+  <button type="button" aria-label="Şeridi kapat">×</button>
+</aside>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  const clean = (v: string | null, max = 60) => (v ?? '').replace(/[<>]/g, '').trim().slice(0, max);
+  const vals: Record<string, string> = {};
+  document.querySelectorAll<HTMLElement>('[data-p]').forEach((el) => {
+    const k = el.dataset.p!;
+    if (!(k in vals)) vals[k] = clean(q.get(k)) || el.dataset.default || el.textContent || '';
+    if (vals[k]) el.textContent = vals[k];
+  });
+  const name = vals.ad || document.querySelector<HTMLElement>('[data-p="ad"]')?.textContent || '';
+  document.querySelectorAll<HTMLElement>('[data-p="ad"]').forEach((el) => { if (!el.textContent) el.textContent = name; });
+  if (name) document.title = document.title.replace(/^[^·|]+/, name + ' ');
+  const tel = clean(q.get('tel'), 20).replace(/[^\d+]/g, '');
+  if (tel) {
+    const intl = tel.startsWith('0') ? '9' + tel : tel.replace(/^\+/, '');
+    document.querySelectorAll<HTMLAnchorElement>('[data-p-wa]').forEach((a) => {
+      const u = new URL(a.href); a.href = `https://wa.me/${intl}${u.search}`;
+    });
+    document.querySelectorAll<HTMLAnchorElement>('[data-p-tel]').forEach((a) => (a.href = `tel:${tel}`));
+  }
+  // Bulunma eki ses uyumuna göre: Konya'da, İzmir'de, Kars'ta, Hatay'da
+  if (vals.sehir) {
+    const w = vals.sehir.toLocaleLowerCase('tr');
+    const vow = [...w].reverse().find((c) => 'aıoueiöü'.includes(c)) ?? 'a';
+    const v = 'aıou'.includes(vow) ? 'a' : 'e';
+    const d = 'fstkçşhp'.includes(w.slice(-1)) ? 't' : 'd';
+    document.querySelectorAll<HTMLElement>('[data-loc]').forEach((el) => (el.textContent = '’' + d + v));
+  }
+  const bar = document.querySelector<HTMLElement>('.dk');
+  bar?.querySelector('button')?.addEventListener('click', () => bar.remove());
+
+  // Basit görünme animasyonu
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('[data-in]').forEach((el) => io.observe(el));
+</script>
+
+<style>
+  .dk {
+    position: fixed; left: 50%; bottom: 1rem; z-index: 90; translate: -50% 0;
+    display: flex; align-items: center; gap: 0.9rem; width: max-content; max-width: calc(100vw - 1.5rem);
+    padding: 0.55rem 0.55rem 0.55rem 1.1rem; border-radius: 999px;
+    background: #0d1324; color: #eef1f8; font: 500 0.85rem/1.3 system-ui, sans-serif;
+    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.45);
+  }
+  .dk p { margin: 0; }
+  .dk strong { font-weight: 700; }
+  .dk a { flex: none; padding: 0.55rem 1rem; border-radius: 999px; background: #3d6bff; color: #fff; font-weight: 650; text-decoration: none; }
+  .dk a:hover { background: #fff; color: #0d1324; }
+  .dk button { flex: none; width: 2rem; height: 2rem; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 1.1rem; cursor: pointer; }
+  @media (max-width: 640px) { .dk p span, .dk p { font-size: 0.75rem; } .dk { gap: 0.5rem; } }
+
+  :global(.js [data-in]) { opacity: 0; transform: translateY(28px); transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--d, 0s); }
+  :global([data-in].in) { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { :global(.js [data-in]) { opacity: 1; transform: none; transition: none; } }
+</style>

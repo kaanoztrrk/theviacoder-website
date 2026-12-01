@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBig from '../components/CtaBig.astro';
+import { routes, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const c = tr
+  ? {
+      title: 'Fema LPG projesi',
+      desc: 'Fema LPG için ERP, bayi portalı ve dört dilli web sitesi: stok, sipariş, üretim, seri no ve ön muhasebe tek sistemde.',
+      h1: 'Fema LPG: dağınık işi tek sisteme toplamak.',
+      lede: 'LPG ve CNG oto parçaları üreten, bayi ağıyla çalışan bir firma. Stok bir programda, siparişler telefonda, garanti belgeleri kağıttaydı.',
+      facts: [['Müşteri', 'Fema LPG, oto parça üreticisi'], ['Kapsam', 'ERP, bayi portalı, web sitesi'], ['Diller', 'Türkçe, İngilizce, Fransızca, Arapça'], ['Durum', 'Canlıda, mobil uygulama sıradaki aşama']],
+      route: 'Proje adımları',
+      stops: [
+        ['Dinleme', 'Kod yazmadan önce eski muhasebe programındaki on yıllık veriyi inceledik. Sistemi, verinin gerçek haline göre kurduk.'],
+        ['Çekirdek', 'Katalog, cari, stok ve depo. Her stok hareketi değiştirilemez bir kayıt olarak tutuluyor, eşzamanlı işlemlerde fazla satış olmuyor.'],
+        ['Aktarım', 'Eski sistemdeki ürünler ve cariler tek komutla, tekrar çalıştırılabilir bir araçla aktarıldı. Sorunlu kayıtlar rapor olarak firmaya verildi.'],
+        ['Bayi portalı', 'Bayiler fiyat listelerini görüyor, sipariş veriyor, montaj kaydı giriyor ve dijital garanti belgesi kesiyor. Bayi türüne göre zincirleme iskonto uygulanıyor.'],
+        ['Üretim ve seri no', 'Reçeteler, üretim emirleri ve seri numarası takibi. Hangi parçanın hangi bayiye, hangi araca gittiği izlenebiliyor.'],
+        ['Web sitesi', 'Katalogla aynı veriden beslenen, Türkçe, İngilizce, Fransızca ve sağdan sola Arapça çalışan tanıtım sitesi.'],
+      ],
+      what: 'Bu projeden sizin işinize kalan',
+      whatP: 'Fema için kurduğumuz altyapı tekrar kullanılabilir. Stok, sipariş, müşteri ya da bayi takibine ihtiyacınız varsa sıfırdan başlamıyoruz.',
+      cta: 'Yönetim paneli hizmeti',
+      site: 'femalpg.com’u ziyaret et',
+    }
+  : {
+      title: 'Fema LPG project',
+      desc: 'ERP, dealer portal and a four-language website for Fema LPG: stock, orders, production, serial numbers and pre-accounting in one system.',
+      h1: 'Fema LPG: bringing scattered work into one system.',
+      lede: 'A maker of LPG and CNG auto parts that sells through a dealer network. Stock lived in one program, orders came by phone, warranty certificates were on paper.',
+      facts: [['Client', 'Fema LPG, auto parts manufacturer'], ['Scope', 'ERP, dealer portal, website'], ['Languages', 'Turkish, English, French, Arabic'], ['Status', 'Live, mobile app is the next phase']],
+      route: 'How it came together',
+      stops: [
+        ['Listening', 'Before writing code we studied ten years of data from the old accounting software, and designed the system around the data as it really was.'],
+        ['Core', 'Catalog, accounts, stock and warehouses. Every stock movement is an immutable record, and concurrent operations cannot oversell.'],
+        ['Migration', 'Products and accounts were moved with a single, re-runnable tool. Problem records were handed to the client as a report.'],
+        ['Dealer portal', 'Dealers see their price lists, place orders, log installations and issue digital warranty certificates. Chained discounts apply by dealer type.'],
+        ['Production and serials', 'Bills of materials, production orders and serial number tracking. You can follow which part went to which dealer and which vehicle.'],
+        ['Website', 'A public site fed by the same catalog data, in Turkish, English, French and right-to-left Arabic.'],
+      ],
+      what: 'What this means for your project',
+      whatP: 'The platform we built for Fema is reusable. If you need stock, order, customer or dealer tracking, we do not start from zero.',
+      cta: 'Admin panel service',
+      site: 'Visit femalpg.com',
+    };
+---
+<Base lang={lang} page="fema" title={c.title} description={c.desc}>
+  <PageHead title={c.h1} lede={c.lede}>
+    <dl class="facts">
+      {c.facts.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+    </dl>
+  </PageHead>
+
+  <section class="shot">
+    <div class="wrap">
+      <img src="/assets/image/work/fema-site.png" alt={tr ? 'Fema LPG yönetim paneli' : 'Fema LPG admin panel'} />
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap route">
+      <h2 class="h2">{c.route}</h2>
+      <ol class="stops" data-reveal>
+        {c.stops.map(([t, d], i) => (
+          <li><span class="stops__dot" aria-hidden="true">{i + 1}</span><h3 class="h3">{t}</h3><p class="muted">{d}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap what">
+      <h2 class="h2">{c.what}</h2>
+      <div class="what__body" data-reveal>
+        <p class="lede">{c.whatP}</p>
+        <div class="what__actions">
+          <a class="btn btn--accent" href={routes.services[lang] + '#panel'}>{c.cta}</a>
+          <a href="https://femalpg.com" target="_blank" rel="noopener">{c.site}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBig lang={lang} />
+</Base>
+
+<style>
+  .facts { margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); border-top: 1px solid var(--line-2); }
+  .facts div { padding: 1rem 1rem 1rem 0; border-bottom: 1px solid var(--line); }
+  .facts dt { font-size: var(--step--1); color: var(--muted); }
+  .facts dd { margin: 0.3rem 0 0; font-weight: 600; }
+  .shot { padding-bottom: clamp(4rem, 3rem + 4vw, 7rem); }
+  .shot .wrap { border-radius: 1.6rem; overflow: hidden; border: 1px solid var(--line-2); box-shadow: 0 60px 120px -40px rgba(61,107,255,.35); }
+  .shot img { width: 100%; height: auto; }
+  .route { display: grid; gap: 3rem; }
+  @media (min-width: 960px) { .route { grid-template-columns: 1fr 2fr; gap: 5rem; } .route > .h2 { position: sticky; top: 7rem; align-self: start; } }
+  .stops { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .stops li { display: grid; grid-template-columns: 4rem 1fr; gap: 0.5rem 1rem; padding: 1.8rem 0; border-bottom: 1px solid var(--line); }
+  .stops li .h3, .stops li p { grid-column: 2; }
+  .stops__dot { grid-row: 1 / span 2; font-size: 2.6rem; font-weight: 800; line-height: 0.9; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1px var(--accent-2); }
+  .what { display: grid; gap: 2rem; }
+  @media (min-width: 960px) { .what { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  .what__body { display: grid; gap: 1.6rem; }
+  .what__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem; font-weight: 600; }
+</style>

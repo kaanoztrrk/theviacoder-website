@@ -1,0 +1,320 @@
+---
+// Teklif al: iki dakikalık form. Form servisi anahtarı (site.ts) girilmişse doğrudan
+// gönderir; girilmemişse dolu mesajla WhatsApp'ı açar, e-posta da yedek yol.
+import Base from '../layouts/Base.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { contact, mailto, routes, socials, waLink, type Lang } from '../data/site';
+import { pricing } from '../data/packages';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const pk = pricing[lang].packages;
+
+const c = tr
+  ? {
+      title: 'Teklif al', desc: 'theviacoder Studio’dan teklif alın: iki dakikalık formu doldurun, en geç bir iş günü içinde dönelim.',
+      kicker: 'Teklif al', h1a: 'Projenizi', h1b: 'anlatın.',
+      lede: 'İki dakikalık formu doldurun. En geç bir iş günü içinde size uyan yolu, süreyi ve fiyatı gönderelim.',
+      direct: 'Doğrudan ulaşın', follow: 'Bizi takip edin',
+      s1: 'Ne yapalım?', s2: 'Biraz detay', s3: 'Size nasıl ulaşalım?',
+      services: [['web', 'Web sitesi'], ['mobil', 'Mobil uygulama'], ['panel', 'Yönetim paneli, ERP'], ['diger', 'Başka bir şey']],
+      pkgLabel: 'Hangi paket?', pkgUnsure: 'Emin değilim',
+      budgetLabel: 'Aklınızdaki bütçe', budgets: ['10–15 bin TL', '15–30 bin TL', '30–75 bin TL', '75 bin TL üzeri', 'Emin değilim'],
+      timeLabel: 'Ne zamana?', times: ['Hemen', '1 ay içinde', '1–3 ay', 'Acelem yok'],
+      msgLabel: 'Kısaca anlatın', msgPh: 'Örnek: Kütahya’da bir petshopum var, ürünlerimi gösteren bir site istiyorum.',
+      linkLabel: 'Varsa mevcut siteniz ya da Instagram hesabınız', linkPh: 'instagram.com/isletmeniz',
+      name: 'Ad soyad', company: 'İşletme adı', phone: 'Telefon (WhatsApp)', email: 'E-posta', optional: 'isteğe bağlı',
+      kvkk1: 'Bilgilerimin teklif hazırlamak için işlenmesini kabul ediyorum.', kvkk2: 'Aydınlatma metni',
+      submit: 'Talebi gönder', noteDirect: 'Talebiniz doğrudan bize ulaşır. En geç bir iş günü içinde dönüyoruz.', note: 'Gönder’e bastığınızda mesajınız hazır şekilde WhatsApp’ta açılır, tek dokunuşla iletirsiniz.',
+      sending: 'Gönderiliyor…',
+      okTitle: 'Talebiniz hazır.', okBody: 'WhatsApp açılmadıysa aşağıdaki düğmelerden birini kullanın. En geç bir iş günü içinde dönüyoruz.',
+      okWa: 'WhatsApp’ta aç', okMail: 'E-posta ile gönder', okSent: 'Talebiniz bize ulaştı. En geç bir iş günü içinde dönüyoruz.',
+      errNeed: 'Lütfen ne yapmak istediğinizi, adınızı ve telefonunuzu yazın, aydınlatma metnini onaylayın.',
+      msgHead: 'Merhaba theviacoder Studio, teklif almak istiyorum.',
+      f: { svc: 'Hizmet', pkg: 'Paket', budget: 'Bütçe', time: 'Zaman', link: 'Mevcut site / Instagram', extra: 'İlgilendiğim ekstra', name: 'Ad soyad', company: 'İşletme', phone: 'Telefon', email: 'E-posta', msg: 'Not' },
+    }
+  : {
+      title: 'Get a quote', desc: 'Get a quote from theviacoder Studio: fill in the two-minute form and we reply within one business day.',
+      kicker: 'Get a quote', h1a: 'Tell us about', h1b: 'your project.',
+      lede: 'Fill in the two-minute form. Within one business day we send the route, timeline and price that fit.',
+      direct: 'Reach us directly', follow: 'Follow us',
+      s1: 'What should we build?', s2: 'A few details', s3: 'How do we reach you?',
+      services: [['web', 'Website'], ['mobil', 'Mobile app'], ['panel', 'Admin panel, ERP'], ['diger', 'Something else']],
+      pkgLabel: 'Which package?', pkgUnsure: 'Not sure',
+      budgetLabel: 'Budget in mind', budgets: ['Under $1k', '$1k–3k', '$3k–10k', '$10k+', 'Not sure'],
+      timeLabel: 'When?', times: ['Right away', 'Within a month', '1–3 months', 'No rush'],
+      msgLabel: 'Tell us briefly', msgPh: 'For example: I run a pet shop and want a site that shows my products.',
+      linkLabel: 'Your current site or Instagram, if any', linkPh: 'instagram.com/yourbusiness',
+      name: 'Full name', company: 'Business name', phone: 'Phone (WhatsApp)', email: 'Email', optional: 'optional',
+      kvkk1: 'I agree that my details are processed to prepare a quote.', kvkk2: 'Privacy notice',
+      submit: 'Send request', noteDirect: 'Your request comes straight to us. We reply within one business day.', note: 'When you press Send, your message opens ready in WhatsApp. One tap and it is sent.',
+      sending: 'Sending…',
+      okTitle: 'Your request is ready.', okBody: 'If WhatsApp did not open, use one of the buttons below. We reply within one business day.',
+      okWa: 'Open in WhatsApp', okMail: 'Send by email', okSent: 'We received your request. We reply within one business day.',
+      errNeed: 'Please choose what you need, add your name and phone, and accept the privacy notice.',
+      msgHead: 'Hello theviacoder Studio, I would like a quote.',
+      f: { svc: 'Service', pkg: 'Package', budget: 'Budget', time: 'Timing', link: 'Current site / Instagram', extra: 'Extra I am interested in', name: 'Name', company: 'Business', phone: 'Phone', email: 'Email', msg: 'Note' },
+    };
+
+const cfg = {
+  wa: contact.whatsapp, email: contact.email, endpoint: contact.formEndpoint, key: contact.formKey,
+  head: c.msgHead, f: c.f, subject: tr ? 'Teklif talebi' : 'Quote request',
+  sending: c.sending, submit: c.submit, okSent: c.okSent, err: c.errNeed,
+};
+---
+<Base lang={lang} page="contact" title={c.title} description={c.desc}>
+  <section class="qt" data-hero>
+    <div class="qt__glow" aria-hidden="true"></div>
+    <div class="wrap qt__grid">
+      <aside class="qt__side">
+        <p class="kicker" data-reveal>{c.kicker}</p>
+        <h1 class="qt__title" data-split>{c.h1a}<br /><span class="serif">{c.h1b}</span></h1>
+        <p class="lede" data-reveal>{c.lede}</p>
+
+        <div class="qt__direct" data-reveal>
+          <p class="qt__label">{c.direct}</p>
+          <a class="qt__wa" href={waLink(c.msgHead)} target="_blank" rel="noopener" data-magnetic>
+            <SocialIcon id="whatsapp" />
+            <span><strong>WhatsApp</strong><small>{contact.phone}</small></span>
+          </a>
+          <a class="qt__line" href={mailto(lang)}><span>{c.email}</span><strong>{contact.email}</strong></a>
+          <a class="qt__line" href={`tel:${contact.phone.replace(/\s/g, '')}`}><span>{tr ? 'Telefon' : 'Phone'}</span><strong>{contact.phone}</strong></a>
+        </div>
+
+        <div class="qt__social" data-reveal>
+          <p class="qt__label">{c.follow}</p>
+          <ul>
+            {socials.map((s) => (
+              <li><a href={s.url} target="_blank" rel="noopener" aria-label={`${s.name} ${s.handle}`}><SocialIcon id={s.id} /><span>{s.handle}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+
+      <div class="qt__card" data-reveal>
+        <form class="qf" novalidate data-cfg={JSON.stringify(cfg)}>
+          <fieldset class="qf__step">
+            <legend><span>01</span>{c.s1}</legend>
+            <div class="chips">
+              {c.services.map(([v, l]) => (
+                <label class="chip"><input type="radio" name="svc" value={l} data-key={v} required /><span>{l}</span></label>
+              ))}
+            </div>
+            <div class="qf__pkg">
+              <p class="qf__sub">{c.pkgLabel}</p>
+              <div class="chips chips--sm">
+                {pk.map((p) => (
+                  <label class="chip"><input type="radio" name="pkg" value={`${p.name} (${p.price})`} data-key={p.id} /><span>{p.name}<small>{p.price}</small></span></label>
+                ))}
+                <label class="chip"><input type="radio" name="pkg" value={c.pkgUnsure} /><span>{c.pkgUnsure}</span></label>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="qf__step">
+            <legend><span>02</span>{c.s2}</legend>
+            <p class="qf__sub">{c.budgetLabel}</p>
+            <div class="chips chips--sm">
+              {c.budgets.map((b) => (<label class="chip"><input type="radio" name="budget" value={b} /><span>{b}</span></label>))}
+            </div>
+            <p class="qf__sub">{c.timeLabel}</p>
+            <div class="chips chips--sm">
+              {c.times.map((b) => (<label class="chip"><input type="radio" name="time" value={b} /><span>{b}</span></label>))}
+            </div>
+            <label class="field field--full">
+              <span>{c.msgLabel} <em>{c.optional}</em></span>
+              <textarea name="msg" rows="3" placeholder={c.msgPh}></textarea>
+            </label>
+            <label class="field field--full">
+              <span>{c.linkLabel} <em>{c.optional}</em></span>
+              <input name="link" type="text" placeholder={c.linkPh} autocomplete="url" />
+            </label>
+          </fieldset>
+
+          <fieldset class="qf__step">
+            <legend><span>03</span>{c.s3}</legend>
+            <div class="fields">
+              <label class="field"><span>{c.name}</span><input name="name" type="text" required autocomplete="name" /></label>
+              <label class="field"><span>{c.company} <em>{c.optional}</em></span><input name="company" type="text" autocomplete="organization" /></label>
+              <label class="field"><span>{c.phone}</span><input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="05xx xxx xx xx" /></label>
+              <label class="field"><span>{c.email} <em>{c.optional}</em></span><input name="email" type="email" autocomplete="email" /></label>
+            </div>
+            <input type="hidden" name="extra" />
+            <label class="check">
+              <input type="checkbox" name="kvkk" required />
+              <span>{c.kvkk1} <a href={routes.privacy[lang]} target="_blank">{c.kvkk2}</a></span>
+            </label>
+          </fieldset>
+
+          <p class="qf__err" role="alert" hidden></p>
+          <div class="qf__foot">
+            <button class="btn btn--accent qf__submit" type="submit" data-magnetic>{c.submit}<span class="btn__dot"></span></button>
+            <p class="qf__note">{contact.formKey ? c.noteDirect : c.note}</p>
+          </div>
+        </form>
+
+        <div class="qf__done" hidden aria-live="polite">
+          <span class="qf__tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" stroke-width="2.2" /></svg></span>
+          <h2 class="h2">{c.okTitle}</h2>
+          <p class="muted qf__done-body">{c.okBody}</p>
+          <div class="qf__done-actions">
+            <a class="btn btn--accent qf__again-wa" href="#" target="_blank" rel="noopener">{c.okWa}</a>
+            <a class="btn qf__again-mail" href="#">{c.okMail}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.qf');
+  if (form) {
+    const cfg = JSON.parse(form.dataset.cfg!);
+    const card = form.closest('.qt__card')!;
+    const done = card.querySelector<HTMLElement>('.qf__done')!;
+    const err = form.querySelector<HTMLElement>('.qf__err')!;
+    const submit = form.querySelector<HTMLButtonElement>('.qf__submit')!;
+
+    // Paketler sayfasından gelen seçim: ?paket=esnaf, ?ekstra=Galeri
+    const q = new URLSearchParams(location.search);
+    const pkg = q.get('paket');
+    if (pkg) {
+      form.querySelector<HTMLInputElement>('input[name="svc"][data-key="web"]')!.checked = true;
+      const p = form.querySelector<HTMLInputElement>(`input[name="pkg"][data-key="${CSS.escape(pkg)}"]`);
+      if (p) p.checked = true;
+    }
+    const extra = q.get('ekstra');
+    if (extra) {
+      form.querySelector<HTMLInputElement>('input[name="svc"][data-key="web"]')!.checked = true;
+      (form.elements.namedItem('extra') as HTMLInputElement).value = extra;
+    }
+
+    const val = (n: string) => {
+      const el = form.elements.namedItem(n) as RadioNodeList | HTMLInputElement | null;
+      return el ? String((el as any).value || '').trim() : '';
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ok = val('svc') && val('name') && val('phone') && (form.elements.namedItem('kvkk') as HTMLInputElement).checked;
+      if (!ok) { err.textContent = cfg.err; err.hidden = false; return; }
+      err.hidden = true;
+
+      const F = cfg.f;
+      const rows: [string, string][] = [
+        [F.svc, val('svc')], [F.pkg, val('svc') === form.querySelector<HTMLInputElement>('input[data-key="web"]')!.value ? val('pkg') : ''],
+        [F.extra, val('extra')], [F.budget, val('budget')], [F.time, val('time')], [F.link, val('link')],
+        [F.name, val('name')], [F.company, val('company')], [F.phone, val('phone')], [F.email, val('email')], [F.msg, val('msg')],
+      ];
+      const text = [cfg.head, '', ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`)].join('\n');
+      const wa = `https://wa.me/${cfg.wa}?text=${encodeURIComponent(text)}`;
+      const mail = `mailto:${cfg.email}?subject=${encodeURIComponent(cfg.subject + ' · ' + val('name'))}&body=${encodeURIComponent(text)}`;
+      done.querySelector<HTMLAnchorElement>('.qf__again-wa')!.href = wa;
+      done.querySelector<HTMLAnchorElement>('.qf__again-mail')!.href = mail;
+
+      if (cfg.endpoint && cfg.key) {
+        submit.disabled = true; submit.firstChild!.textContent = cfg.sending;
+        try {
+          const res = await fetch(cfg.endpoint, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ access_key: cfg.key, subject: cfg.subject + ' · ' + val('name'), from_name: 'theviacoder.com', replyto: val('email') || undefined, botcheck: '', message: text, ...Object.fromEntries(rows.filter(([, v]) => v)) }),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          done.querySelector('.qf__done-body')!.textContent = cfg.okSent;
+        } catch {
+          window.open(wa, '_blank', 'noopener');
+        }
+      } else {
+        window.open(wa, '_blank', 'noopener');
+      }
+      form.hidden = true; done.hidden = false;
+      (window as any).__lenis?.scrollTo(card, { offset: -120 });
+    });
+  }
+</script>
+
+<style>
+  .qt { position: relative; overflow: hidden; padding-block: clamp(8rem, 6rem + 5vw, 11rem) clamp(5rem, 3rem + 6vw, 9rem); }
+  .qt__glow { position: absolute; left: -15%; top: -20%; width: min(1000px, 100vw); aspect-ratio: 1; background: radial-gradient(closest-side, rgba(61, 107, 255, 0.28), transparent); filter: blur(40px); pointer-events: none; }
+  .qt__grid { position: relative; display: grid; gap: 3.5rem; }
+  @media (min-width: 1040px) { .qt__grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 5rem; align-items: start; } .qt__side { position: sticky; top: 7rem; } }
+
+  .qt__side { display: grid; gap: 1.6rem; align-content: start; }
+  .qt__title { font-size: clamp(3rem, 1.6rem + 5vw, 6.4rem); font-weight: 800; font-stretch: 112%; letter-spacing: -0.05em; line-height: 0.92; }
+  .qt__label { font-size: var(--step--1); color: var(--muted); margin-bottom: 0.4rem; }
+  .qt__direct { display: grid; gap: 0.2rem; margin-top: 1rem; }
+  .qt__wa {
+    display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.3rem; margin-bottom: 0.6rem; border-radius: 1.2rem;
+    background: rgba(37, 211, 102, 0.1); border: 1px solid rgba(37, 211, 102, 0.35); transition: background-color 0.3s, border-color 0.3s;
+  }
+  .qt__wa:hover { background: rgba(37, 211, 102, 0.18); border-color: rgba(37, 211, 102, 0.6); }
+  .qt__wa :global(svg) { width: 2.2rem; height: 2.2rem; color: #25d366; flex: none; }
+  .qt__wa span { display: grid; line-height: 1.25; }
+  .qt__wa small { color: var(--muted); font-size: var(--step--1); }
+  .qt__line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line); transition: color 0.25s; }
+  .qt__line span { color: var(--muted); font-size: var(--step--1); }
+  .qt__line strong { font-weight: 600; overflow-wrap: anywhere; text-align: right; }
+  .qt__line:hover strong { color: var(--accent-2); }
+  .qt__social ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .qt__social a { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1rem 0.55rem 0.65rem; border-radius: 999px; border: 1px solid var(--line-2); font-size: 0.92rem; font-weight: 550; transition: border-color 0.3s, background-color 0.3s; }
+  .qt__social a:hover { border-color: var(--accent); background: rgba(61, 107, 255, 0.12); }
+  .qt__social :global(svg) { width: 1.3rem; height: 1.3rem; }
+
+  .qt__card {
+    position: relative; padding: clamp(1.4rem, 1rem + 2vw, 2.6rem); border-radius: 2rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)), var(--surface);
+    border: 1px solid var(--line-2); box-shadow: 0 50px 120px -50px rgba(61, 107, 255, 0.45);
+  }
+
+  .qf { display: grid; gap: 0.4rem; }
+  .qf__step { border: 0; margin: 0; padding: 0 0 1.8rem; display: grid; gap: 0.9rem; border-bottom: 1px solid var(--line); margin-bottom: 1.4rem; min-width: 0; }
+  .qf__step legend { display: flex; align-items: center; gap: 0.8rem; padding: 0; margin-bottom: 1.1rem; font-size: var(--step-1); font-weight: 680; letter-spacing: -0.02em; }
+  .qf__step legend span { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: rgba(61, 107, 255, 0.16); color: var(--accent-2); font-size: 0.8rem; font-weight: 650; }
+  .qf__sub { font-size: var(--step--1); color: var(--muted); margin-top: 0.4rem; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; inset: 0; pointer-events: none; }
+  .chip span {
+    display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.15rem; border-radius: 999px;
+    border: 1px solid var(--line-2); font-weight: 560; transition: border-color 0.25s, background-color 0.25s, color 0.25s;
+  }
+  .chips--sm .chip span { padding: 0.6rem 1rem; font-size: 0.93rem; }
+  .chip small { color: var(--muted); font-weight: 500; font-size: 0.8rem; }
+  .chip:hover span { border-color: var(--muted); }
+  .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip input:checked + span small { color: rgba(255, 255, 255, 0.8); }
+  .chip input:focus-visible + span { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+
+  .qf__pkg { display: none; gap: 0.6rem; margin-top: 0.4rem; }
+  .qf:has(input[data-key='web']:checked) .qf__pkg { display: grid; }
+
+  .fields { display: grid; gap: 1rem; }
+  @media (min-width: 640px) { .fields { grid-template-columns: 1fr 1fr; } }
+  .field { display: grid; gap: 0.45rem; }
+  .field--full { margin-top: 0.4rem; }
+  .field > span { font-size: var(--step--1); color: var(--muted); }
+  .field em { font-style: normal; opacity: 0.7; }
+  .field input, .field textarea {
+    width: 100%; font: inherit; color: var(--text); background: rgba(5, 7, 13, 0.6);
+    border: 1px solid var(--line-2); border-radius: 0.9rem; padding: 0.85rem 1rem; resize: vertical;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .field input::placeholder, .field textarea::placeholder { color: #5b6479; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(61, 107, 255, 0.18); }
+
+  .check { display: flex; gap: 0.8rem; align-items: flex-start; margin-top: 0.6rem; font-size: 0.93rem; color: var(--muted); cursor: pointer; }
+  .check input { width: 1.2rem; height: 1.2rem; margin-top: 0.15rem; accent-color: var(--accent); flex: none; }
+  .check a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .qf__err { color: #ff8a8a; font-size: 0.93rem; }
+  .qf__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .qf__submit { min-height: 3.6rem; padding-inline: 2rem; font-size: 1.02rem; }
+  .qf__note { flex: 1 1 16rem; font-size: var(--step--1); color: var(--muted); }
+
+  .qf__done { display: grid; gap: 1.1rem; justify-items: start; padding-block: 2rem; }
+  .qf__tick { display: grid; place-items: center; width: 4.4rem; height: 4.4rem; border-radius: 50%; background: var(--accent); color: #fff; box-shadow: 0 20px 60px -15px var(--accent-glow); }
+  .qf__done-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.6rem; }
+</style>

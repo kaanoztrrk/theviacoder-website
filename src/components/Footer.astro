@@ -1,0 +1,81 @@
+---
+import Logo from './Logo.astro';
+import SocialIcon from './SocialIcon.astro';
+import { contact, mailto, nav, routes, socials, ui, waLink, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const year = new Date().getFullYear();
+---
+<footer class="ft">
+  <div class="wrap ft__grid">
+    <div class="ft__brand">
+      <a class="ft__logo" href={routes.home[lang]} aria-label={ui[lang].home}>
+        <Logo size={44} id="ftr" /><span>theviacoder<em> Studio</em></span>
+      </a>
+      <p class="muted">{tr
+        ? 'Mobil uygulamalar, web siteleri ve yönetim panelleri tasarlayan, yazan ve yayınlayan bir yazılım stüdyosu.'
+        : 'A software studio that designs, builds and ships mobile apps, websites and admin panels.'}</p>
+      <ul class="ft__social">
+        {socials.map((s) => (
+          <li><a href={s.url} target="_blank" rel="noopener" aria-label={`${s.name} ${s.handle}`}><SocialIcon id={s.id} /></a></li>
+        ))}
+      </ul>
+    </div>
+
+    <nav class="ft__col" aria-label={tr ? 'Stüdyo' : 'Studio'}>
+      <p class="ft__head">{tr ? 'Stüdyo' : 'Studio'}</p>
+      <ul>{nav.map((n) => <li><a href={routes[n.key][lang]}>{n[lang]}</a></li>)}</ul>
+    </nav>
+
+    <div class="ft__col">
+      <p class="ft__head">{tr ? 'İletişim' : 'Contact'}</p>
+      <ul>
+        <li><a href={routes.contact[lang]}>{ui[lang].cta}</a></li>
+        <li><a href={mailto(lang)}>{contact.email}</a></li>
+        <li><a href={waLink()} target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><a href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a></li>
+      </ul>
+    </div>
+
+    <div class="ft__col">
+      <p class="ft__head">{tr ? 'Yasal' : 'Legal'}</p>
+      <ul>
+        <li><a href={routes.privacy[lang]}>{tr ? 'KVKK aydınlatma metni' : 'Privacy notice'}</a></li>
+        <li><a href={routes.cookies[lang]}>{tr ? 'Çerez politikası' : 'Cookie policy'}</a></li>
+        <li><a href="/portfolio/">{tr ? 'Kurucunun portfolyosu' : 'Founder’s portfolio'}</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap ft__bottom">
+    <p>© {year} theviacoder Studio · Kaan Öztürk</p>
+    <p>{tr ? 'Türkiye’den, her yere.' : 'From Türkiye, to anywhere.'}</p>
+  </div>
+
+  <div class="ft__mark" aria-hidden="true">theviacoder</div>
+</footer>
+
+<style>
+  .ft { position: relative; overflow: hidden; border-top: 1px solid var(--line); background: var(--bg-2); padding-top: clamp(4rem, 3rem + 4vw, 6rem); }
+  .ft__grid { display: grid; gap: 2.5rem; }
+  @media (min-width: 760px) { .ft__grid { grid-template-columns: 1fr 1fr 1fr; } .ft__brand { grid-column: 1 / -1; } }
+  @media (min-width: 1100px) { .ft__grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; } .ft__brand { grid-column: auto; } }
+  .ft__brand { display: grid; gap: 1.2rem; align-content: start; max-width: 26rem; }
+  .ft__logo { display: inline-flex; align-items: center; gap: 0.8rem; font-weight: 720; font-stretch: 108%; font-size: 1.2rem; letter-spacing: -0.02em; }
+  .ft__logo em { font-weight: 300; color: var(--muted); }
+  .ft__social { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.6rem; }
+  .ft__social a { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 1px solid var(--line-2); transition: background-color 0.3s, border-color 0.3s; }
+  .ft__social a:hover { background: var(--accent); border-color: var(--accent); }
+  .ft__social :global(svg) { width: 1.2rem; height: 1.2rem; }
+  .ft__head { font-size: var(--step--1); color: var(--muted); margin-bottom: 1rem; }
+  .ft__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.65rem; }
+  .ft__col a { font-weight: 520; transition: color 0.25s; overflow-wrap: anywhere; }
+  .ft__col a:hover { color: var(--accent-2); }
+  .ft__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem; margin-top: clamp(3rem, 2rem + 3vw, 5rem); padding-block: 1.6rem; border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--muted); }
+  .ft__mark {
+    font-size: 12.4vw; font-weight: 800; font-stretch: 112%; letter-spacing: -0.06em; line-height: 0.78;
+    text-align: center; white-space: nowrap; margin-bottom: -0.12em; user-select: none;
+    background: linear-gradient(180deg, rgba(127, 156, 255, 0.22), rgba(127, 156, 255, 0)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+</style>

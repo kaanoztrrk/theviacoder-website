@@ -1,0 +1,68 @@
+---
+// Her sayfanın sonu: dev "Konuşalım" + e-posta. Mıknatıslı daire buton.
+import SocialIcon from './SocialIcon.astro';
+import { contact, mailto, routes, socials, ui, waLink, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const wa = waLink();
+const words = tr ? ['Bir', 'fikriniz', 'mi', 'var?'] : ['Got', 'an', 'idea?'];
+---
+<section class="cta">
+  <div class="cta__glow" aria-hidden="true"></div>
+  <div class="wrap cta__inner">
+    <p class="kicker" data-reveal>{tr ? 'Sıradaki proje' : 'Next project'}</p>
+    <h2 class="cta__title" data-split>
+      {words.join(' ')}<br /><span class="serif">{tr ? 'Konuşalım.' : 'Let’s talk.'}</span>
+    </h2>
+    <div class="cta__row" data-reveal>
+      <p class="lede">
+        {tr
+          ? 'Ne yapmak istediğinizi birkaç cümleyle yazın. En geç bir iş günü içinde size uyan yolu ve fiyatı gönderelim.'
+          : 'Tell us in a few sentences what you want to build. Within one business day we send the route and price that fit.'}
+      </p>
+      <a class="cta__circle" href={routes.contact[lang]} data-magnetic data-cursor={tr ? 'Yaz' : 'Write'}>
+        <span>{tr ? 'Projeye başla' : 'Start a project'}</span>
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+      </a>
+    </div>
+    <div class="cta__links" data-reveal>
+      <a class="cta__mail" href={mailto(lang)}>{contact.email}</a>
+      {wa && <a href={wa} target="_blank" rel="noopener">{ui[lang].whatsapp}</a>}
+      <a href={routes.pricing[lang]}>{tr ? 'Paketler' : 'Pricing'}</a>
+      <ul class="cta__social">
+        {socials.map((s) => (<li><a href={s.url} target="_blank" rel="noopener" aria-label={s.name + ' ' + s.handle}><SocialIcon id={s.id} /></a></li>))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { position: relative; overflow: hidden; padding-block: clamp(6rem, 4rem + 8vw, 12rem); border-top: 1px solid var(--line); }
+  .cta__glow {
+    position: absolute; left: 50%; bottom: -40%; width: min(1100px, 120vw); aspect-ratio: 1; translate: -50% 0;
+    background: radial-gradient(closest-side, rgba(61, 107, 255, 0.35), transparent); filter: blur(40px); pointer-events: none;
+  }
+  .cta__inner { position: relative; display: grid; gap: 2.2rem; }
+  .cta__title { font-size: clamp(3.2rem, 1.4rem + 8vw, 10rem); font-weight: 800; font-stretch: 112%; letter-spacing: -0.05em; line-height: 0.9; }
+  .cta__row { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 900px) { .cta__row { grid-template-columns: 1fr auto; } }
+  .cta__circle {
+    width: clamp(9rem, 7rem + 6vw, 12rem); aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-items: center; align-content: center; gap: 0.5rem; text-align: center;
+    background: var(--accent); color: #fff; font-weight: 650; box-shadow: 0 20px 80px -20px var(--accent-glow);
+    transition: background-color 0.3s;
+  }
+  .cta__circle:hover { background: #fff; color: var(--bg); }
+  .cta__circle svg { justify-self: center; transition: transform 0.4s var(--ease); }
+  .cta__circle:hover svg { transform: rotate(45deg); }
+  .cta__links { display: flex; flex-wrap: wrap; gap: 0.8rem 2.2rem; padding-top: 2rem; border-top: 1px solid var(--line); color: var(--muted); font-weight: 520; }
+  .cta__links a { position: relative; transition: color 0.25s; }
+  .cta__links a:hover { color: var(--text); }
+  .cta__mail { color: var(--text); font-weight: 650; }
+  .cta__social { list-style: none; margin: 0 0 0 auto; padding: 0; display: flex; gap: 0.6rem; }
+  .cta__social a { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 1px solid var(--line-2); color: var(--text); transition: background-color 0.3s, border-color 0.3s; }
+  .cta__social a:hover { background: var(--accent); border-color: var(--accent); }
+  .cta__social :global(svg) { width: 1.25rem; height: 1.25rem; }
+  .cta__links { align-items: center; }
+</style>

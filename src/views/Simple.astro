@@ -1,0 +1,137 @@
+---
+// SSS, İletişim ve KVKK: kısa sayfalar tek görünümde.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBig from '../components/CtaBig.astro';
+import { faq } from '../data/faq';
+import { contact, mailto, routes, ui, waLink, type Lang } from '../data/site';
+
+interface Props { lang: Lang; kind: 'faq' | 'contact' | 'privacy' | 'cookies' }
+const { lang, kind } = Astro.props;
+const tr = lang === 'tr';
+const wa = waLink();
+
+const meta = {
+  faq: tr
+    ? { title: 'SSS', desc: 'theviacoder Studio hakkında sık sorulan sorular: alan adı, süre, ödeme, değişiklikler.', h1: 'Sık sorulan sorular.', lede: 'Cevabını bulamadığınız bir şey olursa yazın, bir iş günü içinde dönüyoruz.' }
+    : { title: 'FAQ', desc: 'Frequently asked questions about theviacoder Studio: domains, timing, payment, changes.', h1: 'Questions people ask.', lede: 'If your question is not here, write to us. We reply within one business day.' },
+  contact: tr
+    ? { title: 'İletişim', desc: 'theviacoder Studio ile iletişim: kaan@theviacoder.com', h1: 'Bir iki cümle yeter.', lede: 'Ne yapmak istediğinizi, varsa bütçenizi ve ne zamana yetişmesi gerektiğini yazın. En geç bir iş günü içinde dönüyoruz.' }
+    : { title: 'Contact', desc: 'Contact theviacoder Studio: kaan@theviacoder.com', h1: 'A couple of sentences is enough.', lede: 'Tell us what you want to build, your budget if you have one and when it needs to be ready. We reply within one business day.' },
+  privacy: tr
+    ? { title: 'KVKK aydınlatma metni', desc: 'theviacoder.com kişisel verilerin korunması aydınlatma metni.', h1: 'Kişisel verileriniz.', lede: '6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında aydınlatma metni.' }
+    : { title: 'Privacy notice', desc: 'Privacy notice for theviacoder.com.', h1: 'Your personal data.', lede: 'How theviacoder.com handles personal data.' },
+  cookies: tr
+    ? { title: 'Çerez politikası', desc: 'theviacoder.com çerez politikası.', h1: 'Çerezler.', lede: 'Bu sitede hangi tarayıcı verilerinin neden kullanıldığı.' }
+    : { title: 'Cookie policy', desc: 'Cookie policy for theviacoder.com.', h1: 'Cookies.', lede: 'Which browser data this site uses, and why.' },
+}[kind];
+
+const page = kind;
+
+const privacyTr = [
+  ['1. Veri sorumlusu', 'Kaan Öztürk (theviacoder Studio), gerçek kişi. E-posta: kaan@theviacoder.com, telefon: +90 530 392 22 83.'],
+  ['2. İşlenen kişisel veriler', 'Kimlik ve iletişim (ad soyad, işletme adı, telefon, e-posta); talep bilgisi (istenen hizmet, paket, bütçe aralığı, zaman, mesaj içeriği, varsa web sitesi ya da sosyal medya adresi); işlem güvenliği (siteyi barındıran servisin tuttuğu IP adresi, tarayıcı bilgisi ve erişim zamanı gibi standart sunucu kayıtları).'],
+  ['3. İşleme amaçları', 'Teklif talebinize cevap vermek ve teklif hazırlamak; sözleşme kurulursa işi yürütmek ve sizinle iletişim kurmak; sitenin güvenliğini sağlamak; yasal yükümlülükleri yerine getirmek.'],
+  ['4. Hukuki sebepler', 'KVKK m.5/2-c (bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması), m.5/2-ç (hukuki yükümlülüğün yerine getirilmesi) ve m.5/2-f (temel hak ve özgürlüklerinize zarar vermemek kaydıyla meşru menfaat).'],
+  ['5. Toplama yöntemi', 'Veriler; teklif formu, e-posta, WhatsApp ve telefon üzerinden, sizin tarafınızdan iletilmesiyle elektronik ortamda toplanır.'],
+  ['6. Aktarım', 'Verileriniz satılmaz ve pazarlama amacıyla üçüncü kişilerle paylaşılmaz. Hizmetin sağlanması için şu sağlayıcılar kullanılır: form iletimi için Web3Forms, mesajlaşma için WhatsApp (Meta), e-posta için Microsoft 365, barındırma için GitHub Pages, çerezsiz ziyaret istatistikleri için GoatCounter. Bu sağlayıcıların sunucuları yurt dışında bulunabilir; aktarım KVKK m.9 çerçevesinde ve yalnızca bu hizmetlerin sağlanması amacıyla yapılır.'],
+  ['7. Saklama süresi', 'Sözleşmeye dönüşmeyen teklif yazışmaları en fazla 2 yıl, sözleşmeye dönüşen işlere ait kayıtlar ilgili mevzuattaki saklama süreleri boyunca saklanır; süre dolunca silinir veya anonim hale getirilir.'],
+  ['8. Haklarınız', 'KVKK m.11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, şartları oluşmuşsa silinmesini isteme, bu işlemlerin aktarıldığı kişilere bildirilmesini isteme, otomatik analiz sonucu aleyhinize bir sonuca itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme haklarına sahipsiniz.'],
+  ['9. Başvuru', 'Taleplerinizi kaan@theviacoder.com adresine, kimliğinizi doğrulayacak bilgilerle birlikte yazılı olarak iletebilirsiniz. Başvurular en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.'],
+];
+const privacyEn = [
+  ['1. Controller', 'Kaan Öztürk (theviacoder Studio), a private individual. Email: kaan@theviacoder.com, phone: +90 530 392 22 83.'],
+  ['2. Data we process', 'Identity and contact (name, business name, phone, email); request details (service, package, budget range, timing, message, your website or social media if given); security (standard server logs kept by our host such as IP address, browser and time of access).'],
+  ['3. Purposes', 'To answer your request and prepare a quote; to deliver the project and stay in touch if we work together; to keep the site secure; to meet legal obligations.'],
+  ['4. Legal basis', 'Entering into or performing a contract, complying with legal obligations, and legitimate interest where it does not override your rights (Turkish Law No. 6698, Art. 5/2-c, ç, f).'],
+  ['5. How we collect it', 'Electronically, when you send it to us through the quote form, email, WhatsApp or phone.'],
+  ['6. Sharing', 'Your data is never sold or shared for marketing. To provide the service we use Web3Forms (form delivery), WhatsApp by Meta (messaging), Microsoft 365 (email), GitHub Pages (hosting) and GoatCounter (cookie-free visit statistics). Their servers may be outside Türkiye; transfers happen only to provide these services.'],
+  ['7. Retention', 'Quote correspondence that does not lead to a contract is kept for up to 2 years. Records of contracted work are kept for the legally required periods, then deleted or anonymised.'],
+  ['8. Your rights', 'You can ask whether we process your data, request access, correction or deletion, learn who it was shared with, object to automated decisions against you and claim compensation for unlawful processing.'],
+  ['9. Contact', 'Write to kaan@theviacoder.com with details that let us verify your identity. We respond free of charge within 30 days.'],
+];
+const cookiesTr = [
+  ['Kısaca', 'theviacoder.com reklam, takip ya da pazarlama çerezi kullanmaz. Bu yüzden sitede çerez onay penceresi yoktur.'],
+  ['Tarayıcı depolaması', 'Açılış animasyonunun aynı oturumda tekrar gösterilmemesi için tarayıcınızın oturum depolamasına (sessionStorage) tek bir işaret yazılır. Kişisel veri içermez, tarayıcıyı kapattığınızda silinir.'],
+  ['Ziyaretçi istatistikleri', 'Hangi sayfaların okunduğunu görmek için çerez kullanmayan, IP adresi saklamayan bir sayaç (GoatCounter) kullanılır. Bu sayaç sizi tanımlamaz ve siteler arası takip yapmaz.'],
+  ['Dış bağlantılar', 'Instagram, TikTok, YouTube, WhatsApp ve Google Play bağlantıları ilgili platformun kendi sitesinde açılır; orada o platformun çerez politikası geçerlidir. Sitemizde bu platformlardan gömülü içerik yoktur.'],
+  ['Değişiklikler', 'Reklam ya da yeniden pazarlama araçları eklenirse bu sayfa güncellenir ve kullanmadan önce onayınız alınır.'],
+];
+const cookiesEn = [
+  ['In short', 'theviacoder.com uses no advertising, tracking or marketing cookies. That is why there is no cookie banner.'],
+  ['Browser storage', 'A single flag is written to your browser’s session storage so the intro animation is not shown twice in the same session. It holds no personal data and is cleared when you close the browser.'],
+  ['Visitor statistics', 'To see which pages are read, we use a cookie-free counter (GoatCounter) that does not store IP addresses, does not identify you and does not track you across sites.'],
+  ['External links', 'Instagram, TikTok, YouTube, WhatsApp and Google Play links open on those platforms, where their own cookie policies apply. We embed no content from them.'],
+  ['Changes', 'If advertising or retargeting tools are ever added, this page will be updated and your consent asked first.'],
+];
+const doc = kind === 'cookies' ? (tr ? cookiesTr : cookiesEn) : (tr ? privacyTr : privacyEn);
+---
+<Base lang={lang} page={page} title={meta.title} description={meta.desc}>
+  <PageHead title={meta.h1} lede={meta.lede} line={kind === 'faq' ? 'web' : 'both'} />
+
+  {kind === 'faq' && (
+    <section class="section section--alt">
+      <div class="wrap narrow"><FaqList items={faq[lang]} /></div>
+    </section>
+  )}
+
+  {kind === 'contact' && (
+    <section class="section section--alt">
+      <div class="wrap contact">
+        <a class="contact__mail" href={mailto(lang)}>
+          <span class="contact__label">{tr ? 'E-posta' : 'Email'}</span>
+          <span class="contact__value">{contact.email}</span>
+        </a>
+        {wa && (
+          <a class="contact__mail" href={wa} target="_blank" rel="noopener">
+            <span class="contact__label">WhatsApp</span>
+            <span class="contact__value">{ui[lang].whatsapp}</span>
+          </a>
+        )}
+        <div class="contact__tips">
+          <h2 class="h3">{tr ? 'Mesajınıza şunları eklerseniz daha hızlı ilerleriz' : 'Including these speeds things up'}</h2>
+          <ul>
+            {(tr
+              ? ['Ne yapmak istediğiniz: uygulama, web sitesi ya da panel', 'Varsa mevcut siteniz veya Instagram hesabınız', 'Ne zamana yetişmesi gerektiği', 'Aklınızdaki bütçe aralığı']
+              : ['What you want: an app, a website or a panel', 'Your current site or Instagram, if any', 'When it needs to be ready', 'The budget range you have in mind']
+            ).map((t) => <li>{t}</li>)}
+          </ul>
+          <a href={routes.pricing[lang]}>{tr ? 'Web sitesi fiyatlarına bak' : 'See website pricing'}</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {(kind === 'privacy' || kind === 'cookies') && (
+    <section class="section section--alt">
+      <div class="wrap narrow">
+        <dl class="privacy">
+          {doc.map(([k, v]) => (<div><dt class="h3">{k}</dt><dd>{v}</dd></div>))}
+        </dl>
+        <p class="muted updated">{tr ? 'Son güncelleme: 1 Aralık 2026' : 'Last updated: 1 December 2026'}</p>
+      </div>
+    </section>
+  )}
+
+  {kind === 'faq' && <CtaBig lang={lang} />}
+</Base>
+
+<style>
+  .narrow { max-width: 56rem; }
+  .contact { display: grid; gap: 1.5rem; }
+  @media (min-width: 960px) { .contact { grid-template-columns: 1.3fr 1fr; align-items: start; gap: 4rem; } }
+  .contact__mail { display: grid; gap: 0.5rem; padding: clamp(1.8rem, 1rem + 3vw, 3rem); border-radius: 2rem; background: radial-gradient(80% 120% at 100% 100%, rgba(255,255,255,.18), transparent 60%), var(--accent); color: #fff; box-shadow: 0 30px 90px -30px var(--accent-glow); transition: transform 0.5s var(--ease); }
+  .contact__mail:hover { transform: translateY(-6px); }
+  .contact__label { font-weight: 560; opacity: 0.85; }
+  .contact__value { font-size: var(--step-3); font-weight: 800; letter-spacing: -0.045em; overflow-wrap: anywhere; line-height: 1; }
+  .contact__tips { display: grid; gap: 1.1rem; }
+  .contact__tips ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .contact__tips li { padding: 0.9rem 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .contact__tips a { font-weight: 600; color: var(--accent-2); }
+  @media (min-width: 960px) { .contact__tips { grid-column: 2; grid-row: 1 / span 2; } }
+  .privacy { margin: 0; border-top: 1px solid var(--line); }
+  .privacy div { padding: 1.8rem 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.7rem; }
+  .privacy dd { margin: 0; color: var(--muted); max-width: 66ch; }
+  .updated { margin-top: 2rem; font-size: var(--step--1); }
+</style>

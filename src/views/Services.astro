@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBig from '../components/CtaBig.astro';
+import { mobileFrom, pricing } from '../data/packages';
+import { routes, mailto, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const c = tr
+  ? {
+      title: 'Hizmetler',
+      desc: 'Mobil uygulama geliştirme, işletmeler için web siteleri ve yönetim panelleri. theviacoder Studio hizmetleri.',
+      h1: 'Sizin için de aynı özenle.',
+      lede: 'Kendi ürünlerimizi yaparken kullandığımız yolu sizin işiniz için de kullanıyoruz. Üç hizmet, tek ekip.',
+      blocks: [
+        {
+          id: 'mobil', line: 'apps', badge: 'Mobil uygulamalar', title: 'Mobil uygulama geliştirme',
+          body: 'Fikrinizi Android ve iOS’ta çalışan bir uygulamaya çeviriyoruz. Flutter ile tek kod tabanı: daha hızlı geliştirme, daha az bakım.',
+          list: ['İhtiyaç analizi ve kapsam', 'Arayüz tasarımı ve tıklanabilir prototip', 'Uygulamanın yazılması ve testleri', 'Ödeme, abonelik, bildirim, çevrimdışı çalışma', 'Google Play ve App Store yayını', 'Yayın sonrası bakım ve güncellemeler'],
+          price: mobileFrom.tr, priceNote: 'Kısa bir görüşmeden sonra yazılı teklif ve takvim gönderiyoruz.',
+          cta: 'Teklif iste', href: mailto('tr'),
+        },
+        {
+          id: 'web', line: 'web', badge: 'Web siteleri', title: 'İşletmeler için web siteleri',
+          body: 'Sizi bulmak isteyen müşteri için hızlı, düzgün ve mobil uyumlu bir tanıtım sitesi. Paketler sabit, fiyatlar açık.',
+          list: ['Tek sayfalık tanıtım sitesi', 'WhatsApp, harita ve tıkla-ara', 'Galeri, katalog ve randevu formu', 'Türkçe ve İngilizce', 'Google’da görünürlük için temel ayarlar', 'Alan adı sizin adınıza'],
+          price: '9.900 TL’den başlayan paketler', priceNote: pricing.tr.gift,
+          cta: 'Paketleri gör', href: routes.pricing.tr,
+        },
+        {
+          id: 'panel', line: 'apps', badge: 'Mobil uygulamalar', title: 'Yönetim paneli ve ERP',
+          body: 'Excel’de, defterde ya da birbirinden kopuk programlarda yürüyen işi tek bir sisteme topluyoruz. Fema LPG için kurduğumuz altyapıdan başlıyoruz.',
+          list: ['Stok, sipariş ve müşteri takibi', 'Bayi ya da müşteri portalı', 'Rol bazlı kullanıcılar ve yetkiler', 'Excel’den veri aktarımı', 'Raporlar ve dışa aktarma'],
+          price: 'Teklif üzerine', priceNote: 'Mevcut işleyişinizi dinleyip aşamalı bir plan çıkarıyoruz.',
+          cta: 'Fema projesini incele', href: routes.fema.tr,
+        },
+      ],
+    }
+  : {
+      title: 'Services',
+      desc: 'Mobile app development, business websites and admin panels by theviacoder Studio.',
+      h1: 'The same care, for your project.',
+      lede: 'We use the route we take with our own products for your work too. Three services, one team.',
+      blocks: [
+        {
+          id: 'mobil', line: 'apps', badge: 'Mobile apps', title: 'Mobile app development',
+          body: 'We turn your idea into an app that runs on Android and iOS. One Flutter codebase: faster to build, cheaper to maintain.',
+          list: ['Discovery and scope', 'Interface design and clickable prototype', 'Development and testing', 'Payments, subscriptions, notifications, offline mode', 'Google Play and App Store release', 'Maintenance and updates after launch'],
+          price: mobileFrom.en, priceNote: 'After a short call we send a written quote and timeline.',
+          cta: 'Ask for a quote', href: mailto('en'),
+        },
+        {
+          id: 'web', line: 'web', badge: 'Websites', title: 'Websites for businesses',
+          body: 'A fast, clean, mobile-ready site for customers who are looking for you. Fixed packages, open prices.',
+          list: ['One-page business site', 'WhatsApp, map and tap-to-call', 'Gallery, catalog and booking form', 'English and Turkish', 'Basic setup for Google visibility', 'Domain registered in your name'],
+          price: 'Packages starting at $790', priceNote: pricing.en.gift,
+          cta: 'See pricing', href: routes.pricing.en,
+        },
+        {
+          id: 'panel', line: 'apps', badge: 'Mobile apps', title: 'Admin panels and ERP',
+          body: 'We bring work that lives in spreadsheets, notebooks or disconnected tools into one system, starting from the platform we built for Fema LPG.',
+          list: ['Stock, orders and customer tracking', 'Dealer or customer portal', 'Role-based users and permissions', 'Import from Excel', 'Reports and exports'],
+          price: 'On request', priceNote: 'We listen to how you work today and plan it in phases.',
+          cta: 'See the Fema project', href: routes.fema.en,
+        },
+      ],
+    };
+---
+<Base lang={lang} page="services" title={c.title} description={c.desc}>
+  <PageHead title={c.h1} lede={c.lede} />
+  {c.blocks.map((b, i) => (
+    <section class:list={['section', 'svc', { 'section--alt': i % 2 === 0 }]} id={b.id}>
+      <div class={`wrap svc__grid svc--${b.line}`}>
+        <div class="svc__head">
+          <span class="kicker">{b.badge}</span>
+          <h2 class="h2" data-split>{b.title}</h2>
+          <p class="lede">{b.body}</p>
+        </div>
+        <div class="svc__body" data-reveal>
+          <ul class="svc__list">{b.list.map((l) => <li>{l}</li>)}</ul>
+          <div class="svc__price">
+            <p class="svc__amount">{b.price}</p>
+            <p class="muted">{b.priceNote}</p>
+            <a class="btn" href={b.href}>{b.cta}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+  <CtaBig lang={lang} />
+</Base>
+
+<style>
+  .svc__grid { display: grid; gap: 3rem; }
+  @media (min-width: 960px) { .svc__grid { grid-template-columns: 1fr 1fr; gap: 6rem; } }
+  .svc__head { display: grid; gap: 1.3rem; align-content: start; }
+  @media (min-width: 960px) { .svc__head { position: sticky; top: 7rem; } }
+  .svc__body { display: grid; gap: 2rem; }
+  .svc__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); counter-reset: s; }
+  .svc__list li { counter-increment: s; display: grid; grid-template-columns: 3rem 1fr; padding: 1.1rem 0; border-bottom: 1px solid var(--line); font-size: var(--step-1); font-weight: 520; letter-spacing: -0.01em; }
+  .svc__list li::before { content: counter(s, decimal-leading-zero); color: var(--accent-2); font-size: var(--step--1); padding-top: 0.35em; }
+  .svc__price { display: grid; gap: 0.9rem; justify-items: start; padding: 2rem; border-radius: var(--radius); background: linear-gradient(160deg, rgba(61,107,255,.18), rgba(61,107,255,.02) 70%), var(--surface); border: 1px solid rgba(61,107,255,.35); }
+  .svc__amount { font-size: var(--step-2); font-weight: 780; font-stretch: 110%; letter-spacing: -0.035em; line-height: 1.1; }
+</style>

@@ -1,0 +1,48 @@
+---
+// Nexus görseli: nefes alan ışık küresi + örnek bir konuşma paneli.
+import type { Lang } from '../data/site';
+interface Props { lang: Lang; compact?: boolean }
+const { lang, compact = false } = Astro.props;
+const tr = lang === 'tr';
+const chat = tr
+  ? [['me', 'Nexus, bugün ne kaldı?'], ['ai', 'Üç iş açık: Zeroly test geri bildirimleri, petshop demosu ve bir teklif taslağı. Hangisinden başlayalım?'], ['me', 'Demoyu bilgisayarda başlat.'], ['ai', 'Projeyi açtım, testleri çalıştırıyorum.']]
+  : [['me', 'Nexus, what is left for today?'], ['ai', 'Three open tasks: Zeroly test feedback, the pet shop demo and a quote draft. Where do we start?'], ['me', 'Start the demo on the computer.'], ['ai', 'Project opened, running the tests now.']];
+---
+<div class:list={['nx', { 'nx--compact': compact }]} aria-hidden="true">
+  <div class="nx__orb"><span></span><span></span><span></span></div>
+  <div class="nx__panel">
+    <div class="nx__bar"><i></i><b>Nexus</b><em>{tr ? 'dinliyor' : 'listening'}</em></div>
+    {chat.map(([who, t]) => (<p class={`nx__msg nx__msg--${who}`}>{t}</p>))}
+    <div class="nx__wave">{Array.from({ length: 18 }).map((_, i) => <i style={`--i:${i}`}></i>)}</div>
+  </div>
+</div>
+
+<style>
+  .nx { position: relative; min-height: 30rem; display: grid; place-items: center; isolation: isolate; }
+  .nx--compact { min-height: 100%; }
+  .nx__orb { position: absolute; width: min(26rem, 80%); aspect-ratio: 1; z-index: -1; }
+  .nx__orb span {
+    position: absolute; inset: 0; border-radius: 50%; filter: blur(28px); mix-blend-mode: screen;
+    animation: nx-breathe 7s ease-in-out infinite;
+  }
+  .nx__orb span:nth-child(1) { background: radial-gradient(circle at 35% 35%, #7f9cff, transparent 60%); }
+  .nx__orb span:nth-child(2) { background: radial-gradient(circle at 65% 60%, #3d6bff, transparent 60%); animation-delay: -2.3s; }
+  .nx__orb span:nth-child(3) { background: conic-gradient(from 0deg, #2e4f92, #3d6bff, #879bc0, #2e4f92); opacity: 0.55; animation: nx-spin 14s linear infinite; }
+  @keyframes nx-breathe { 50% { transform: scale(1.12) translate(3%, -2%); } }
+  @keyframes nx-spin { to { transform: rotate(360deg); } }
+
+  .nx__panel {
+    width: min(23rem, 100%); padding: 1.1rem; border-radius: 1.6rem; display: grid; gap: 0.6rem;
+    background: rgba(8, 12, 23, 0.72); backdrop-filter: blur(18px) saturate(1.4);
+    border: 1px solid var(--line-2); box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.8);
+  }
+  .nx__bar { display: flex; align-items: center; gap: 0.6rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); font-size: 0.85rem; }
+  .nx__bar i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 12px var(--accent); }
+  .nx__bar em { margin-left: auto; font-style: normal; color: var(--muted); }
+  .nx__msg { max-width: 85%; padding: 0.65rem 0.9rem; border-radius: 1.1rem; font-size: 0.9rem; line-height: 1.4; }
+  .nx__msg--me { justify-self: end; background: var(--accent); color: #fff; border-bottom-right-radius: 0.3rem; }
+  .nx__msg--ai { background: var(--surface-2); border-bottom-left-radius: 0.3rem; }
+  .nx__wave { display: flex; align-items: center; justify-content: center; gap: 3px; height: 2rem; margin-top: 0.3rem; }
+  .nx__wave i { width: 3px; border-radius: 3px; background: var(--accent-2); height: 30%; animation: nx-wave 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.09s); }
+  @keyframes nx-wave { 50% { height: 100%; } }
+</style>

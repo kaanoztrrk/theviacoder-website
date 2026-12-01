@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBig from '../components/CtaBig.astro';
+import { products, statusLabel } from '../data/products';
+import { routes, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const c = tr
+  ? {
+      title: 'Örnekler',
+      desc: 'theviacoder Studio işleri: Fema LPG ERP ve bayi portalı, sektörlere özel web sitesi demoları ve kendi uygulamalarımız.',
+      h1: 'Yaptıklarımız ve yapacaklarımızın örnekleri.',
+      lede: 'Müşteri işi, kendi ürünlerimiz ve sektörünüz için hazırladığımız site örnekleri. Hepsi aynı ekipten.',
+      caseBadge: 'Öne çıkan proje', caseTitle: 'Fema LPG',
+      caseBody: 'Bir oto parça üreticisi için ERP, bayi portalı ve dört dilli web sitesi. Bayiler için sipariş ve dijital garanti belgesi modülü dahil.',
+      caseLink: 'Projeyi incele',
+      demosH: 'Sektörünüz için site örnekleri',
+      demosP: 'Her sektör için hazır bir tasarım üzerinde çalışıyoruz. Sizin logonuz, renkleriniz ve içeriğinizle birkaç günde sizin siteniz olur.',
+      demos: [
+        ['Petshop', 'Kategoriler, öne çıkan ürünler, “WhatsApp’tan sor” butonları, hizmetler, galeri ve ziyaret bilgisi.', 'petshop'],
+        ['Diyetisyen', 'Uzmanlık alanları, süreç, VKİ hesaplayıcı, tarifler ve randevu formu. Sağlık reklamı kurallarına uygun dil.', 'diyetisyen'],
+      ],
+      demoSoon: 'Canlı demoyu aç',
+      demoAsk: 'Sizin sektörünüz listede yok mu? Yazın, önce sizinkini hazırlayalım.',
+      appsH: 'Kendi uygulamalarımız',
+    }
+  : {
+      title: 'Work',
+      desc: 'Work by theviacoder Studio: the Fema LPG ERP and dealer portal, website samples for different trades and our own apps.',
+      h1: 'What we have built, and what we are building.',
+      lede: 'Client work, our own products and site samples for your trade. All from the same team.',
+      caseBadge: 'Featured project', caseTitle: 'Fema LPG',
+      caseBody: 'ERP, dealer portal and a four-language website for an auto parts manufacturer. Includes ordering and digital warranty certificates for dealers.',
+      caseLink: 'See the project',
+      demosH: 'Site samples for your trade',
+      demosP: 'We keep a ready design for each trade. With your logo, colours and content it becomes your site within days.',
+      demos: [
+        ['Pet shop', 'Categories, featured products, “Ask on WhatsApp” buttons, services, gallery and visit info.', 'petshop'],
+        ['Dietitian', 'Areas of expertise, process, BMI calculator, recipes and a booking form.', 'diyetisyen'],
+      ],
+      demoSoon: 'Open the live demo',
+      demoAsk: 'Your trade is not on the list? Write to us and we will prepare yours first.',
+      appsH: 'Our own apps',
+    };
+---
+<Base lang={lang} page="work" title={c.title} description={c.desc}>
+  <PageHead title={c.h1} lede={c.lede} />
+
+  <section class="section section--alt">
+    <div class="wrap case">
+      <a class="case__card" data-reveal data-cursor={tr ? "İncele" : "View"} href={routes.fema[lang]}>
+        <div class="case__text">
+          <p class="case__kicker"><span aria-hidden="true"></span>{c.caseBadge}</p>
+          <h2 class="display case__title">{c.caseTitle}</h2>
+          <p class="case__body">{c.caseBody}</p>
+          <span class="btn btn--accent">{c.caseLink}</span>
+        </div>
+        <img src="/assets/image/work/fema-site.png" alt="" loading="lazy" />
+      </a>
+    </div>
+  </section>
+
+  <section class="section" id="demolar">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">{tr ? 'Web siteleri' : 'Websites'}</span>
+        <h2 class="h2">{c.demosH}</h2>
+        <p class="lede">{c.demosP}</p>
+      </div>
+      <ol class="demos">
+        {c.demos.map(([n, d, id]) => (
+          <li data-reveal>
+            <a class="demo" href={'/ornekler/demo/' + id + '/'} target="_blank" rel="noopener" data-cursor={tr ? 'Aç' : 'Open'}>
+              <div class="demo__frame">
+                <span class="demo__bar" aria-hidden="true"><i></i><i></i><i></i></span>
+                <img src={'/assets/image/work/demo-' + id + '.png'} alt={n} loading="lazy" />
+              </div>
+              <h3 class="h3">{n}</h3>
+              <p class="muted">{d}</p>
+              <p class="demo__open">{c.demoSoon}<span aria-hidden="true">↗</span></p>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="ask">{c.demoAsk}</p>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">{tr ? 'Mobil uygulamalar' : 'Mobile apps'}</span>
+        <h2 class="h2">{c.appsH}</h2>
+      </div>
+      <ul class="apps">
+        {products.map((p) => (
+          <li data-reveal>
+            <a href={p.page ?? p.store} target={p.page ? undefined : '_blank'} rel={p.page ? undefined : 'noopener'}>
+              <img src={p.icon} alt="" width="56" height="56" loading="lazy" />
+              <span class="apps__name">{p.name}</span>
+              <span class="apps__line muted">{p.line[lang]}</span>
+              <span class={`status status--${p.status}`}>{statusLabel[p.status][lang]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBig lang={lang} />
+</Base>
+
+<style>
+  .case__card { display: grid; gap: 2.5rem; align-items: center; padding: clamp(1.6rem, 1rem + 3vw, 3.5rem); border-radius: 2rem; background: radial-gradient(90% 90% at 85% 100%, rgba(61,107,255,.25), transparent 60%), #0f1a3a; border: 1px solid var(--line); overflow: hidden; }
+  @media (min-width: 960px) { .case__card { grid-template-columns: 1fr 1.3fr; } }
+  .case__text { display: grid; gap: 1.3rem; justify-items: start; }
+  .case__kicker { color: var(--accent-2); font-weight: 560; }
+  .case__kicker span { display: none; }
+  .case__title { font-size: clamp(3rem, 1.6rem + 5vw, 6.5rem); }
+  .case__body { color: #c3cbe0; font-size: var(--step-1); max-width: 34ch; }
+  .case__card img { border-radius: 1.2rem; width: 100%; height: auto; border: 1px solid var(--line-2); transition: transform 0.9s var(--ease); }
+  .case__card:hover img { transform: scale(1.03); }
+  .head { display: grid; gap: 1.2rem; margin-bottom: 3.5rem; max-width: 48rem; }
+  .demos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+  @media (min-width: 760px) { .demos { grid-template-columns: 1fr 1fr; } }
+  .demo { display: grid; gap: 0.8rem; align-content: start; padding: 1.4rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); height: 100%; transition: border-color 0.3s, transform 0.5s var(--ease); }
+  .demo:hover { border-color: rgba(61,107,255,.5); transform: translateY(-6px); }
+  .demo__frame img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.9s var(--ease); }
+  .demo:hover .demo__frame img { transform: scale(1.04); }
+  .demo__open { color: var(--accent-2); font-weight: 600; display: inline-flex; gap: 0.4rem; }
+  .demo__frame { aspect-ratio: 16 / 10; border-radius: 1rem; border: 1px solid var(--line-2); display: grid; grid-template-rows: auto 1fr; overflow: hidden; margin-bottom: 0.6rem; background: radial-gradient(70% 80% at 70% 30%, rgba(61,107,255,.18), transparent 70%), var(--bg-2); }
+  .demo__bar { display: flex; gap: 6px; padding: 0.8rem 1rem; }
+  .demo__bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+  .demo__ghost { margin: 1.2rem; background: linear-gradient(var(--line-2), var(--line-2)) 0 0 / 55% 16px no-repeat, linear-gradient(var(--line), var(--line)) 0 34px / 80% 10px no-repeat, linear-gradient(var(--line), var(--line)) 0 54px / 65% 10px no-repeat; }
+  .ask { margin-top: 2.5rem; font-weight: 560; }
+  .apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .apps { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .apps { grid-template-columns: repeat(4, 1fr); } }
+  .apps a { display: grid; gap: 0.5rem; padding: 1.6rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); height: 100%; transition: border-color 0.3s, transform 0.5s var(--ease); }
+  .apps a:hover { border-color: rgba(61,107,255,.5); transform: translateY(-6px); }
+  .apps img { width: 3.5rem; height: 3.5rem; border-radius: 1rem; margin-bottom: 0.8rem; }
+  .apps__name { font-size: var(--step-1); font-weight: 700; }
+</style>

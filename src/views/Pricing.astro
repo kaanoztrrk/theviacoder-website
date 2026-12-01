@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import PricingCards from '../components/PricingCards.astro';
+import CtaBig from '../components/CtaBig.astro';
+import { pricing } from '../data/packages';
+import { mailto, routes, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const p = pricing[lang];
+const c = tr
+  ? {
+      title: 'Paketler',
+      desc: 'Web sitesi paketleri: Temel 9.900 TL’den, Esnaf 13.900 TL’den, Vitrin 17.900 TL’den başlayan fiyatlarla. Ekstralar, bakım ve sizden istediklerimiz.',
+      h1: 'Ne alacağınız ve ne kadar süreceği belli.',
+      lede: 'İşletmeler için üç web sitesi paketi. Paket dışındaki her şey aşağıda listeli; fiyatı ihtiyacınıza göre teklifle birlikte verilir.',
+      extrasH: 'Ekstralar', extrasP: 'Herhangi bir pakete eklenebilir. Fiyat, ihtiyacınıza göre teklifle birlikte verilir.',
+      th: ['Ekstra', 'Kapsam', ''],
+      needsH: 'Sizden istediklerimiz',
+      needsP: 'Bunlar tamamlanınca teslim süresi başlar. Ne kadar erken gelirse siteniz o kadar erken açılır.',
+      req: 'Gerekli', opt: 'Olursa iyi olur',
+      rulesH: 'Çalışma kuralları',
+      rulesP: 'Hem sizin hem bizim için. İşin zamanında ve sürprizsiz bitmesini bu kurallar sağlıyor.',
+      ask: 'Bir sorunuz mu var?',
+    }
+  : {
+      title: 'Pricing',
+      desc: 'Website packages starting at $790. Extras, care plan and what we need from you.',
+      h1: 'What you get and how long it takes.',
+      lede: 'Three website packages for businesses. Everything outside a package is listed below and priced with your quote.',
+      extrasH: 'Extras', extrasP: 'Can be added to any package. Priced with your quote, based on what you need.',
+      th: ['Extra', 'Scope', ''],
+      needsH: 'What we need from you',
+      needsP: 'Delivery time starts once these are in. The sooner they arrive, the sooner your site goes live.',
+      req: 'Required', opt: 'Nice to have',
+      rulesH: 'How we work',
+      rulesP: 'For you and for us. These rules are what keep projects on time and free of surprises.',
+      ask: 'Have a question?',
+    };
+---
+<Base lang={lang} page="pricing" title={c.title} description={c.desc}>
+  <PageHead title={c.h1} lede={c.lede} line="web">
+    <p class="gift" data-reveal>{p.gift}</p>
+  </PageHead>
+
+  <section class="section section--alt">
+    <div class="wrap">
+      <PricingCards lang={lang} full />
+      <p class="currency muted">{p.currencyNote}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <div class="two__head">
+        <h2 class="h2">{c.extrasH}</h2>
+        <p class="muted">{c.extrasP}</p>
+      </div>
+      <table class="extras" data-reveal>
+        <thead><tr>{c.th.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>
+          {p.extras.map((e) => (
+            <tr><th scope="row">{e.name}</th><td class="muted">{e.scope}</td><td class="extras__price"><a href={`${routes.contact[lang]}?ekstra=${encodeURIComponent(e.name)}`}>{p.ask}</a></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="wrap two care">
+      <div class="two__head"><h2 class="h2">{p.care.title}</h2></div>
+      <div class="care__box" data-reveal>
+        <p class="care__price">{p.care.price}</p>
+        <p class="muted">{p.care.body}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap two">
+      <div class="two__head">
+        <h2 class="h2">{c.needsH}</h2>
+        <p class="muted">{c.needsP}</p>
+      </div>
+      <div class="needs" data-reveal>
+        <h3 class="h3">{c.req}</h3>
+        <ol class="needs__list">{p.needs.required.map((n) => <li>{n}</li>)}</ol>
+        <h3 class="h3">{c.opt}</h3>
+        <ul class="needs__list needs__list--opt">{p.needs.optional.map((n) => <li>{n}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap two">
+      <div class="two__head">
+        <h2 class="h2">{c.rulesH}</h2>
+        <p class="muted">{c.rulesP}</p>
+        <a class="btn btn--accent" href={mailto(lang)}>{c.ask}</a>
+      </div>
+      <ol class="rules" data-reveal>{p.rules.map((r) => <li>{r}</li>)}</ol>
+    </div>
+  </section>
+
+  <CtaBig lang={lang} />
+</Base>
+
+<style>
+  .gift { display: inline-flex; align-items: center; gap: 0.7rem; font-weight: 560; padding: 0.6rem 1.1rem; border-radius: 999px; border: 1px solid rgba(61,107,255,.45); background: rgba(61,107,255,.1); justify-self: start; }
+  .gift::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .currency { margin-top: 2rem; font-size: var(--step--1); }
+  .two { display: grid; gap: 2.5rem; }
+  @media (min-width: 960px) { .two { grid-template-columns: 1fr 2fr; gap: 5rem; } }
+  .two__head { display: grid; gap: 1.1rem; align-content: start; justify-items: start; }
+  @media (min-width: 960px) { .two__head { position: sticky; top: 7rem; } }
+  .extras { width: 100%; border-collapse: collapse; }
+  .extras thead th { text-align: left; font-size: var(--step--1); color: var(--muted); font-weight: 500; padding: 0 1rem 1rem 0; border-bottom: 1px solid var(--line-2); }
+  .extras tbody th, .extras td { text-align: left; vertical-align: top; padding: 1.2rem 1rem 1.2rem 0; border-bottom: 1px solid var(--line); }
+  .extras tbody th { font-weight: 620; }
+  .extras tbody tr { transition: background-color 0.3s; }
+  .extras tbody tr:hover { background: rgba(61,107,255,.06); }
+  .extras__price a { color: var(--accent-2); font-weight: 600; white-space: nowrap; }
+  .extras__price a:hover { color: var(--text); }
+  .extras__price { white-space: nowrap; font-weight: 720; text-align: right !important; padding-right: 0 !important; }
+  .extras thead th:last-child { text-align: right; padding-right: 0; }
+  @media (max-width: 640px) {
+    .extras thead { display: none; }
+    .extras tr { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+    .extras tbody th, .extras td { border: 0; padding: 0; }
+    .extras td.muted { grid-column: 1 / -1; grid-row: 2; }
+    .extras__price { grid-row: 1; grid-column: 2; }
+  }
+  .care { margin-top: clamp(4rem, 3rem + 4vw, 7rem); }
+  .care__box { display: grid; gap: 0.9rem; padding: 2rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+  .care__price { font-size: var(--step-2); font-weight: 780; letter-spacing: -0.035em; line-height: 1.15; }
+  .needs { display: grid; gap: 1.2rem; }
+  .needs__list { margin: 0 0 2rem; padding: 0; list-style: none; counter-reset: n; border-top: 1px solid var(--line); }
+  .needs__list li { counter-increment: n; display: grid; grid-template-columns: 3rem 1fr; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .needs__list li::before { content: counter(n, decimal-leading-zero); color: var(--accent-2); font-size: var(--step--1); padding-top: 0.2em; }
+  .needs__list--opt li::before { content: '+'; color: var(--muted); }
+  .rules { margin: 0; padding: 0; list-style: none; counter-reset: r; border-top: 1px solid var(--line); }
+  .rules li { counter-increment: r; display: grid; grid-template-columns: 3.4rem 1fr; padding: 1.3rem 0; border-bottom: 1px solid var(--line); font-size: var(--step-1); line-height: 1.4; letter-spacing: -0.01em; }
+  .rules li::before { content: counter(r, decimal-leading-zero); color: var(--accent-2); font-size: var(--step--1); padding-top: 0.3em; }
+</style>
