@@ -4,8 +4,9 @@
 // Sayfada data-p="ad|sehir|tel" olan her öğenin metni, data-p-wa / data-p-tel olan
 // linklerin adresi linkteki değerlerle değişir.
 import { analytics } from '../../data/site';
-interface Props { paket: string; accent: string; ink: string }
-const { paket, accent, ink } = Astro.props;
+interface Props { paket: string; accent: string; ink: string; lang?: 'tr' | 'en' }
+const { paket, accent, ink, lang = 'tr' } = Astro.props;
+const en = lang === 'en';
 ---
 {analytics.goatcounter && (
   <Fragment>
@@ -17,9 +18,11 @@ const { paket, accent, ink } = Astro.props;
   </Fragment>
 )}
 <aside class="dk" style={`--dk-accent:${accent}; --dk-ink:${ink}`}>
-  <p><strong>theviacoder Studio</strong> demosu · <span data-p="ad"></span> için hazırlandı</p>
-  <a href={`/iletisim/?paket=${paket}`} target="_blank" rel="noopener">Bu siteyi işletmeme uyarla</a>
-  <button type="button" aria-label="Şeridi kapat">×</button>
+  {en
+    ? <p>A <strong>theviacoder Studio</strong> demo · made for <span data-p="ad"></span></p>
+    : <p><strong>theviacoder Studio</strong> demosu · <span data-p="ad"></span> için hazırlandı</p>}
+  <a href={en ? `/en/contact/?paket=${paket}` : `/iletisim/?paket=${paket}`} target="_blank" rel="noopener">{en ? 'Make this site mine' : 'Bu siteyi işletmeme uyarla'}</a>
+  <button type="button" aria-label={en ? 'Close' : 'Şeridi kapat'}>×</button>
 </aside>
 
 <script>
@@ -36,7 +39,8 @@ const { paket, accent, ink } = Astro.props;
   if (name) document.title = document.title.replace(/^[^·|]+/, name + ' ');
   const tel = clean(q.get('tel'), 20).replace(/[^\d+]/g, '');
   if (tel) {
-    const intl = tel.startsWith('0') ? '9' + tel : tel.replace(/^\+/, '');
+    const uk = document.documentElement.lang === 'en';
+    const intl = tel.startsWith('+') ? tel.slice(1) : tel.startsWith('0') ? (uk ? '44' : '9') + (uk ? tel.slice(1) : tel) : tel;
     document.querySelectorAll<HTMLAnchorElement>('[data-p-wa]').forEach((a) => {
       const u = new URL(a.href); a.href = `https://wa.me/${intl}${u.search}`;
     });

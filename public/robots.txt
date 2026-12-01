@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /ornekler/demo/
+Disallow: /en/work/demo/
 
 Sitemap: https://theviacoder.com/sitemap.xml
