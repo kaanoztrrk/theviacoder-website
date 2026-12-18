@@ -1,0 +1,441 @@
+---
+// Kuaför demosu (kurgusal işletme). Linkle kişiselleşir: ?ad=...&sehir=...&tel=05xx
+import '@fontsource-variable/syne';
+import '@fontsource-variable/dm-sans';
+import DemoKit from '../../../../components/demo/DemoKit.astro';
+
+const wa = 'https://wa.me/905303922283?text=' + encodeURIComponent('Merhaba, randevu almak istiyorum.');
+const img = (n: string) => `/demo/kuafor/${n}.webp`;
+
+const groups = [
+  { t: 'Kesim ve şekillendirme', items: [
+    ['kesim', 'Kadın kesim ve fön', 60, 650],
+    ['erkek', 'Erkek kesim', 30, 400],
+    ['fon', 'Fön', 30, 300],
+    ['dalga', 'Maşa ya da dalga', 45, 450],
+  ] },
+  { t: 'Renk', items: [
+    ['dip', 'Dip boya', 90, 1100],
+    ['tek', 'Tek renk boya', 120, 1500],
+    ['balyaj', 'Balyaj', 210, 3200],
+    ['ombre', 'Ombre ve sombre', 180, 2800],
+  ] },
+  { t: 'Bakım', items: [
+    ['keratin', 'Keratin bakımı', 150, 2400],
+    ['botoks', 'Saç botoksu', 90, 1600],
+    ['maske', 'Nem maskesi', 30, 350],
+  ] },
+  { t: 'Özel gün', items: [
+    ['gelin', 'Gelin saçı ve prova', 180, 4500],
+    ['topuz', 'Topuz ve örgü', 60, 900],
+  ] },
+] as const;
+
+const team = [
+  { n: 'Nil Demir', r: 'Kurucu, renk ve balyaj', y: '14 yıl' },
+  { n: 'Ece Yalçın', r: 'Kesim, gelin ve özel gün saçı', y: '8 yıl' },
+  { n: 'Burak Şen', r: 'Erkek kesim ve sakal', y: '6 yıl' },
+];
+---
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Atölye Nil · Kuaför</title>
+  <meta name="description" content="Kesim, renk, keratin ve gelin saçı. Hizmetinizi seçin, süreyi ve fiyatı görün, randevunuzu WhatsApp’tan alın." />
+  <meta property="og:title" content="İşletmeniz için hazırlanan kuaför sitesi örneği" />
+  <meta property="og:description" content="theviacoder Studio · Telefonda açıp göz atın, 1 dakika sürer." />
+  <meta property="og:image" content="https://theviacoder.com/assets/image/work/demo-kuafor.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231f3a2e'/><text x='32' y='45' font-family='Arial,sans-serif' font-size='38' text-anchor='middle' fill='%23f2c6bd'>N</text></svg>" />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body class="nil">
+  <header class="hdr">
+    <div class="w hdr__in">
+      <a class="brand" href="#"><span data-p="ad">Atölye Nil</span></a>
+      <nav class="nav" aria-label="Ana menü"><a href="#hizmetler">Hizmetler ve fiyatlar</a><a href="#isler">İşlerimiz</a><a href="#ekip">Ekip</a><a href="#salon">Salon</a></nav>
+      <a class="btn btn--ink" href="#hizmetler">Randevu al</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="w hero__in">
+        <div class="hero__text">
+          <h1 data-in>Saçınıza zaman ayıran salon.</h1>
+          <p class="hero__lead" data-in style="--d:.08s"><span data-p="sehir">Kütahya</span><span data-loc>’da</span> kesim, renk, keratin ve gelin saçı. Hizmetinizi seçin; süreyi ve fiyatı hemen görün, randevunuzu WhatsApp’tan alın.</p>
+          <div class="hero__cta" data-in style="--d:.16s">
+            <a class="btn btn--ink btn--lg" href="#hizmetler">Hizmet seç</a>
+            <a class="btn btn--line btn--lg" href={wa} data-p-wa target="_blank" rel="noopener">WhatsApp’tan yaz</a>
+          </div>
+        </div>
+        <figure class="hero__pic">
+          <img src={img('hero')} alt="Kuaför, yuvarlak fırça ve fön makinesiyle müşterisinin saçını şekillendiriyor" fetchpriority="high" />
+        </figure>
+        <figure class="hero__pic2" data-in style="--d:.24s">
+          <img src={img('fon')} alt="Sarı saç yuvarlak fırçayla açılıyor" />
+        </figure>
+        <dl class="hero__hours" data-in style="--d:.3s">
+          <div><dt>Salı–Cumartesi</dt><dd>10:00–20:00</dd></div>
+          <div><dt>Pazar</dt><dd>11:00–17:00</dd></div>
+          <div><dt>Pazartesi</dt><dd>Kapalı</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="svc" id="hizmetler">
+      <div class="w">
+        <div class="svc__head">
+          <h2 data-in>Hizmetler ve fiyatlar</h2>
+          <p data-in style="--d:.06s">Fiyatlar orta boy saç için başlangıç fiyatıdır; uzun ve yoğun saçta değişebilir. Seçtiklerinizi sağdaki randevu kartına ekleyin.</p>
+        </div>
+        <div class="svc__grid">
+          <div class="svc__lists">
+            {groups.map((g, gi) => (
+              <fieldset class="grp" data-in style={`--d:${gi * 0.05}s`}>
+                <legend><h3>{g.t}</h3></legend>
+                {g.items.map(([id, name, min, price]) => (
+                  <label class="item">
+                    <input type="checkbox" name="svc" value={id} data-name={name} data-min={min} data-price={price} />
+                    <span class="item__box" aria-hidden="true"></span>
+                    <span class="item__name">{name}</span>
+                    <span class="item__min">{min >= 60 ? `${Math.floor(min / 60)} sa${min % 60 ? ` ${min % 60} dk` : ''}` : `${min} dk`}</span>
+                    <span class="item__price">{price.toLocaleString('tr-TR')} ₺</span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+          </div>
+          <aside class="card" aria-label="Randevu kartı">
+            <h3 class="card__title">Randevunuz</h3>
+            <ul class="card__list" id="sel"><li class="card__empty">Soldan hizmet seçin.</li></ul>
+            <div class="card__sum">
+              <div><span>Süre</span><b id="sum-min">0 dk</b></div>
+              <div><span>Başlangıç fiyatı</span><b id="sum-price">0 ₺</b></div>
+            </div>
+            <fieldset>
+              <legend>Uzman</legend>
+              <div class="chips" id="who">
+                {['Fark etmez', 'Nil', 'Ece', 'Burak'].map((c, i) => <label class="chip"><input type="radio" name="who" value={c} checked={i === 0} /><span>{c}</span></label>)}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Gün</legend>
+              <div class="chips" id="days"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Saat</legend>
+              <div class="chips" id="slots"></div>
+            </fieldset>
+            <a class="btn btn--ink btn--lg card__go" id="go" href={wa} data-p-wa target="_blank" rel="noopener" aria-disabled="true">Randevu iste</a>
+            <p class="card__note" id="note">Önce en az bir hizmet seçin.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="work" id="isler">
+      <div class="w work__head">
+        <h2 data-in>İşlerimiz</h2>
+        <p data-in style="--d:.06s">Renk ve kesimde önce danışırız: yüz hattınıza, saçınızın yapısına ve size ayırdığınız sabah süresine göre öneririz.</p>
+      </div>
+      <div class="work__strip">
+        <figure data-in><img src={img('topuz')} alt="Kuaför, aynanın önünde topuz hazırlıyor" loading="lazy" /><figcaption>Nişan topuzu</figcaption></figure>
+        <figure data-in style="--d:.06s"><img src={img('yikama')} alt="Lavaboda saç yıkama ve bakım" loading="lazy" /><figcaption>Keratin öncesi yıkama</figcaption></figure>
+        <figure data-in style="--d:.12s"><img src={img('masa')} alt="Maşa ile dalgalı şekillendirme" loading="lazy" /><figcaption>Maşa dalga</figcaption></figure>
+        <figure data-in style="--d:.18s"><img src={img('aletler')} alt="Havada tutulan fırçalar, makas ve boya fırçası" loading="lazy" /><figcaption>Kendi fırçalarımız</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="team" id="ekip">
+      <div class="w team__in">
+        <figure class="team__pic" data-in><img src={img('salon')} alt="Siyah koltuklu, yuvarlak aynalı salon" loading="lazy" /></figure>
+        <div>
+          <h2 data-in>Ekip</h2>
+          <ul class="team__list">
+            {team.map((p, i) => (
+              <li data-in style={`--d:${i * 0.06}s`}>
+                <h3>{p.n}</h3>
+                <p>{p.r}</p>
+                <span>{p.y}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="team__note" data-in>Kullandığımız boya ve bakım ürünlerinin markasını randevuda gösteririz; alerji geçmişiniz varsa 48 saat önce test yaparız.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="visit" id="salon">
+      <div class="w visit__in">
+        <div>
+          <h2 data-in>Salon</h2>
+          <p class="visit__addr" data-in style="--d:.06s">Lise Caddesi No: 7<br /><span data-p="sehir">Kütahya</span> Merkez</p>
+          <dl class="visit__dl" data-in style="--d:.12s">
+            <div><dt>Telefon</dt><dd><a href="tel:+905303922283" data-p-tel><span data-p="tel">0530 392 22 83</span></a></dd></div>
+            <div><dt>Salı–Cumartesi</dt><dd>10:00–20:00</dd></div>
+            <div><dt>Pazar</dt><dd>11:00–17:00</dd></div>
+          </dl>
+          <a class="btn btn--blush btn--lg" href="https://www.google.com/maps/search/?api=1&query=kuaf%C3%B6r" target="_blank" rel="noopener">Haritada aç</a>
+        </div>
+        <figure class="visit__pic" data-in><img src={img('koltuklar')} alt="Kemerli aynalar ve koltuklar, siyah beyaz" loading="lazy" /></figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr">
+    <div class="w">
+      <p class="ftr__name" data-p="ad">Atölye Nil</p>
+      <div class="ftr__row">
+        <p>© 2026 <span data-p="ad">Atölye Nil</span></p>
+        <p><a href="/kvkk/">KVKK aydınlatma metni</a></p>
+        <p>Fotoğraflar: Unsplash. Site: <a href="/" target="_blank">theviacoder Studio</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <DemoKit paket="esnaf" accent="#1f3a2e" ink="#161616" />
+
+  <script>
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('input[name=svc]')];
+    const $ = (id: string) => document.getElementById(id)!;
+    const go = $('go') as HTMLAnchorElement;
+    const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ''}` : `${m} dk`);
+    const tl = (n: number) => n.toLocaleString('tr-TR') + ' ₺';
+
+    // Önümüzdeki 6 açık gün (pazartesi kapalı)
+    const days: Date[] = []; const d0 = new Date();
+    for (let i = 1; days.length < 6; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); if (d.getDay() !== 1) days.push(d); }
+    $('days').innerHTML = days.map((d, i) => `<label class="chip"><input type="radio" name="day" value="${d.toISOString()}" ${i === 0 ? 'checked' : ''} /><span>${d.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric' })}</span></label>`).join('');
+
+    function slots() {
+      const day = new Date((document.querySelector<HTMLInputElement>('input[name=day]:checked'))!.value);
+      const total = boxes.filter((b) => b.checked).reduce((s, b) => s + +b.dataset.min!, 0) || 30;
+      const close = day.getDay() === 0 ? 17 : 20, open = day.getDay() === 0 ? 11 : 10;
+      // Uzun işlem kapanıştan önce bitmeli; dolu saatler örnek olarak her gün farklı
+      const taken = new Set([(day.getDate() % 4) + open + 1, (day.getDate() % 3) + open + 4]);
+      const prev = document.querySelector<HTMLInputElement>('input[name=slot]:checked')?.value;
+      const list: string[] = [];
+      for (let h = open; h * 60 + total <= close * 60; h++) if (!taken.has(h)) list.push(`${String(h).padStart(2, '0')}:00`);
+      $('slots').innerHTML = list.length
+        ? list.map((s, i) => `<label class="chip"><input type="radio" name="slot" value="${s}" ${(prev ? s === prev : i === 0) ? 'checked' : ''} /><span>${s}</span></label>`).join('')
+        : '<p class="card__none">Bu gün bu süre için boş saat yok, başka gün seçin.</p>';
+      if (prev && !list.includes(prev)) document.querySelector<HTMLInputElement>('input[name=slot]')?.setAttribute('checked', '');
+    }
+
+    function sync() {
+      const sel = boxes.filter((b) => b.checked);
+      const min = sel.reduce((s, b) => s + +b.dataset.min!, 0);
+      const price = sel.reduce((s, b) => s + +b.dataset.price!, 0);
+      $('sel').innerHTML = sel.length
+        ? sel.map((b) => `<li><span>${b.dataset.name}</span><span>${tl(+b.dataset.price!)}</span></li>`).join('')
+        : '<li class="card__empty">Soldan hizmet seçin.</li>';
+      $('sum-min').textContent = dur(min);
+      $('sum-price').textContent = tl(price);
+      const who = document.querySelector<HTMLInputElement>('input[name=who]:checked')!.value;
+      const day = new Date(document.querySelector<HTMLInputElement>('input[name=day]:checked')!.value);
+      const slot = document.querySelector<HTMLInputElement>('input[name=slot]:checked')?.value;
+      const ok = sel.length > 0 && !!slot;
+      go.setAttribute('aria-disabled', String(!ok));
+      $('note').textContent = !sel.length ? 'Önce en az bir hizmet seçin.' : !slot ? 'Uygun bir saat seçin.' : `Bitiş yaklaşık ${(() => { const [h, m] = slot.split(':').map(Number); const e = h * 60 + m + min; return `${String(Math.floor(e / 60)).padStart(2, '0')}:${String(e % 60).padStart(2, '0')}`; })()}.`;
+      const msg = `Merhaba, randevu almak istiyorum.\nHizmet: ${sel.map((b) => b.dataset.name).join(', ')}\nUzman: ${who}\nGün: ${day.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}\nSaat: ${slot ?? '-'}\nTahmini süre: ${dur(min)}`;
+      const u = new URL(go.href); u.searchParams.set('text', msg); go.href = u.toString();
+    }
+    go.addEventListener('click', (e) => { if (go.getAttribute('aria-disabled') === 'true') { e.preventDefault(); $('note').classList.remove('shake'); void $('note').offsetWidth; $('note').classList.add('shake'); } });
+    document.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name === 'svc' || t.name === 'day') slots();
+      sync();
+    });
+    // Örnek: ilk açılışta bir hizmet seçili gelsin
+    boxes.find((b) => b.value === 'kesim')!.checked = true;
+    slots(); sync();
+  </script>
+</body>
+</html>
+
+<style is:global>
+  .nil {
+    --ground: #ffffff; --tone: #eef1ed; --ink: #161616; --ink-2: #555a55; --green: #1f3a2e; --green-2: #2c4f3f; --blush: #f2c6bd; --blush-soft: #fbe9e5;
+    margin: 0; background: var(--ground); color: var(--ink);
+    font: 400 1.0625rem/1.6 'DM Sans Variable', system-ui, sans-serif;
+  }
+  .nil *, .nil *::before, .nil *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  :where(.nil) img { display: block; max-width: 100%; }
+  :where(.nil) a { color: inherit; }
+  :where(.nil) :where(h1, h2, h3) { margin: 0; font-family: 'Syne Variable', sans-serif; font-weight: 600; line-height: 1.02; letter-spacing: -0.015em; }
+  :where(.nil) h2 { font-size: clamp(2.6rem, 5.2vw, 4.6rem); }
+  :where(.nil) p { margin: 0; }
+  .w { width: min(100% - 2.5rem, 1320px); margin-inline: auto; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.7rem 1.3rem; border-radius: 999px; font: 500 1rem/1 'DM Sans Variable', sans-serif; text-decoration: none; border: 1.5px solid transparent; cursor: pointer; transition: background-color .2s, color .2s, transform .15s; white-space: nowrap; }
+  .btn:active { transform: scale(0.97); }
+  .btn--lg { padding: 1rem 1.7rem; font-size: 1.05rem; }
+  .btn--ink { background: var(--green); color: #fff; }
+  .btn--ink:hover { background: var(--ink); }
+  .btn--line { border-color: var(--ink); }
+  .btn--line:hover { background: var(--ink); color: #fff; }
+  .btn--blush { background: var(--blush); color: var(--ink); }
+  .btn--blush:hover { background: #fff; }
+
+  .hdr { position: sticky; top: 0; z-index: 30; background: var(--ground); }
+  .hdr__in { display: flex; align-items: center; gap: 2rem; height: 80px; }
+  .brand { font-family: 'Syne Variable', sans-serif; font-size: 1.75rem; font-weight: 600; text-decoration: none; letter-spacing: -0.02em; }
+  .nav { display: flex; gap: 2rem; margin-left: auto; }
+  .nav a { text-decoration: none; }
+  .nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+
+  /* Hero */
+  .hero { padding: 1rem 0 0; }
+  .hero__in { display: grid; grid-template-columns: 1fr 0.55fr 0.75fr; grid-template-rows: auto auto; gap: 1.2rem; }
+  .hero__text { grid-column: 1; grid-row: 1 / span 2; padding: 4rem 2rem 2rem 0; display: flex; flex-direction: column; justify-content: center; }
+  .hero h1 { font-size: clamp(2.7rem, 4.5vw, 4.7rem); line-height: 1; letter-spacing: -0.035em; }
+  .hero__lead { margin-top: 2rem; font-size: 1.2rem; max-width: 40ch; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.2rem; }
+  .hero__pic { grid-column: 2 / span 2; grid-row: 1; margin: 0; height: 560px; overflow: hidden; border-radius: 0 0 0 220px; }
+  .hero__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; animation: drift 20s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: scale(1.06); } }
+  .hero__pic2 { grid-column: 2; grid-row: 2; margin: 0; height: 220px; overflow: hidden; border-radius: 999px 999px 0 0; }
+  .hero__pic2 img { width: 100%; height: 100%; object-fit: cover; }
+  .hero__hours { grid-column: 3; grid-row: 2; margin: 0; background: var(--green); color: #fff; padding: 1.8rem 2rem; display: grid; gap: 0.7rem; align-content: center; }
+  .hero__hours div { display: flex; justify-content: space-between; gap: 1rem; }
+  .hero__hours dt { color: #b9cbbf; }
+  .hero__hours dd { margin: 0; font-weight: 500; }
+
+  /* Services (live booking) */
+  .svc { padding: 9rem 0; }
+  .svc__head { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: end; margin-bottom: 3.5rem; }
+  .svc__head p { max-width: 48ch; font-size: 1.1rem; color: var(--ink-2); }
+  .svc__grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 4rem; align-items: start; }
+  .svc__lists { display: grid; gap: 3rem; }
+  .grp { border: 0; margin: 0; padding: 0; }
+  .grp legend { padding: 0; margin-bottom: 1rem; }
+  .grp h3 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); }
+  .item { position: relative; display: grid; grid-template-columns: 28px 1fr auto 7.5rem; gap: 1.2rem; align-items: center; padding: 1.05rem 1.2rem; cursor: pointer; transition: background-color .2s; border-radius: 14px; }
+  .item:hover { background: var(--tone); }
+  .item input { position: absolute; opacity: 0; pointer-events: none; }
+  .item__box { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; transition: background-color .2s; }
+  .item__box::after { content: ''; width: 10px; height: 6px; border: solid #fff; border-width: 0 0 2px 2px; rotate: -45deg; translate: 0 -1px; opacity: 0; }
+  .item input:checked ~ .item__box { background: var(--green); border-color: var(--green); }
+  .item input:checked ~ .item__box::after { opacity: 1; }
+  .item:has(input:checked) { background: var(--blush-soft); }
+  .item input:focus-visible ~ .item__box { outline: 3px solid var(--green); outline-offset: 3px; }
+  .item__name { font-size: 1.15rem; font-weight: 500; }
+  .item__min { color: var(--ink-2); font-size: 0.95rem; }
+  .item__price { text-align: right; font-family: 'Syne Variable', sans-serif; font-size: 1.35rem; font-variant-numeric: lining-nums tabular-nums; }
+
+  .card { position: sticky; top: 100px; background: var(--green); color: #fff; padding: 2rem; border-radius: 28px; display: grid; gap: 1.3rem; }
+  .card__title { font-size: 2rem; }
+  .card__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+  .card__list li { display: flex; justify-content: space-between; gap: 1rem; }
+  .card__empty { color: #b9cbbf; }
+  .card__sum { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; background: var(--green-2); padding: 1rem 1.2rem; border-radius: 16px; }
+  .card__sum span { display: block; color: #b9cbbf; font-size: 0.9rem; }
+  .card__sum b { font-family: 'Syne Variable', sans-serif; font-weight: 500; font-size: 1.7rem; font-variant-numeric: lining-nums; }
+  .card fieldset { border: 0; margin: 0; padding: 0; }
+  .card legend { font-size: 0.95rem; color: #b9cbbf; margin-bottom: 0.5rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chip { position: relative; display: inline-flex; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { padding: 0.5rem 0.85rem; border-radius: 999px; background: var(--green-2); cursor: pointer; font-size: 0.95rem; transition: background-color .2s, color .2s; }
+  .chip span:hover { background: #3a6350; }
+  .chip input:checked + span { background: var(--blush); color: var(--ink); }
+  .chip input:focus-visible + span { outline: 3px solid var(--blush); outline-offset: 2px; }
+  .card__none { color: var(--blush); font-size: 0.95rem; }
+  .card__go { background: var(--blush); color: var(--ink); }
+  .card__go:hover { background: #fff; }
+  .card__go[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+  .card__note { font-size: 0.92rem; color: #b9cbbf; }
+  .card__note.shake { animation: shake .4s; color: var(--blush); }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  /* Work strip */
+  .work { background: var(--tone); padding: 8rem 0; }
+  .work__head { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: end; margin-bottom: 3rem; }
+  .work__head p { max-width: 48ch; font-size: 1.1rem; }
+  .work__strip { width: min(100% - 2.5rem, 1320px); margin-inline: auto; display: grid; grid-template-columns: 1fr 1.25fr 0.9fr 1.1fr; gap: 1rem; align-items: end; }
+  .work__strip figure { margin: 0; }
+  .work__strip img { width: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  .work__strip figure:nth-child(1) img { height: 460px; border-radius: 999px 999px 0 0; }
+  .work__strip figure:nth-child(2) img { height: 380px; }
+  .work__strip figure:nth-child(3) img { height: 520px; border-radius: 0 0 999px 999px; }
+  .work__strip figure:nth-child(4) img { height: 340px; }
+  .work__strip figure { overflow: hidden; }
+  .work__strip figure:hover img { transform: scale(1.03); }
+  .work__strip figcaption { margin-top: 0.7rem; font-size: 0.95rem; }
+
+  /* Team */
+  .team { padding: 9rem 0; }
+  .team__in { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 5rem; align-items: center; }
+  .team__pic { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 280px 280px 0 0; }
+  .team__pic img { width: 100%; height: 100%; object-fit: cover; }
+  .team__list { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+  .team__list li { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; padding: 1.4rem 1.6rem; background: var(--tone); border-radius: 18px; }
+  .team__list h3 { font-size: 1.8rem; }
+  .team__list p { grid-column: 1; color: var(--ink-2); margin-top: 0.2rem; }
+  .team__list span { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: 'Syne Variable', sans-serif; font-size: 1.4rem; color: var(--green); }
+  .team__note { margin-top: 2rem; max-width: 52ch; }
+
+  /* Visit */
+  .visit { background: var(--green); color: #fff; padding: 8rem 0; }
+  .visit__in { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .visit__addr { margin-top: 1.5rem; font-size: 1.5rem; line-height: 1.4; }
+  .visit__dl { margin: 2rem 0 2.4rem; display: grid; gap: 1rem; }
+  .visit__dl dt { color: #b9cbbf; font-size: 0.95rem; }
+  .visit__dl dd { margin: 0.15rem 0 0; font-size: 1.2rem; }
+  .visit__dl a { text-decoration: none; }
+  .visit__pic { margin: 0; height: 520px; overflow: hidden; border-radius: 0 220px 0 0; }
+  .visit__pic img { width: 100%; height: 100%; object-fit: cover; }
+
+  .ftr { padding: 4rem 0 6rem; }
+  .ftr__name { font-family: 'Syne Variable', sans-serif; font-size: clamp(3.5rem, 14vw, 14rem); line-height: 0.95; letter-spacing: -0.04em; white-space: nowrap; color: var(--green); }
+  .ftr__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; font-size: 0.92rem; color: var(--ink-2); }
+
+  .js [data-in] { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.7,.2,1) var(--d, 0s), transform .7s cubic-bezier(.2,.7,.2,1) var(--d, 0s); }
+  .js [data-in].in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-in] { opacity: 1; transform: none; transition: none; }
+    .hero__pic img { animation: none; }
+    .card__note.shake { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  @media (max-width: 1024px) {
+    .nav { display: none; }
+    .hdr__in { justify-content: space-between; }
+    .hero__in { grid-template-columns: 1fr 1fr; }
+    .hero__text { grid-column: 1 / -1; grid-row: auto; padding: 2rem 0 1rem; }
+    .hero__pic { grid-column: 1 / -1; grid-row: auto; height: 440px; border-radius: 0 0 0 140px; }
+    .hero__pic2 { grid-column: 1; grid-row: auto; }
+    .hero__hours { grid-column: 2; grid-row: auto; }
+    .svc__head, .svc__grid, .work__head, .team__in, .visit__in { grid-template-columns: 1fr; gap: 2.5rem; }
+    .card { position: static; }
+    .work__strip { grid-template-columns: 1fr 1fr; }
+    .work__strip figure img { height: 320px !important; }
+    .svc, .team { padding: 6rem 0; }
+    .work, .visit { padding: 6rem 0; }
+  }
+  @media (max-width: 640px) {
+    .w, .work__strip { width: calc(100% - 2rem); }
+    .hdr__in { height: 68px; }
+    .brand { font-size: 1.4rem; }
+    .hdr .btn { padding: 0.6rem 1rem; font-size: 0.92rem; }
+    .hero h1 { font-size: 2.5rem; }
+    .hero__lead { font-size: 1.08rem; }
+    .hero__pic { height: 340px; border-radius: 0 0 0 90px; }
+    .hero__pic2 { display: none; }
+    .hero__hours { grid-column: 1 / -1; }
+    .item { grid-template-columns: 24px 1fr auto; gap: 0.3rem 0.9rem; padding: 0.9rem 0.8rem; }
+    .item__min { grid-column: 2; grid-row: 2; }
+    .item__price { grid-column: 3; grid-row: 1 / span 2; }
+    .card { padding: 1.4rem; }
+    .work__strip figure img { height: 220px !important; }
+    .team__list li { padding: 1.1rem 1.2rem; }
+    .visit__pic { height: 340px; }
+  }
+</style>

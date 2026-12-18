@@ -1,0 +1,476 @@
+---
+// Ocakbaşı restoran demosu (kurgusal işletme). Linkle kişiselleşir: ?ad=...&sehir=...&tel=05xx
+import '@fontsource-variable/oswald';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import DemoKit from '../../../../components/demo/DemoKit.astro';
+
+const wa = 'https://wa.me/905303922283?text=' + encodeURIComponent('Merhaba, masa ayırtmak istiyorum.');
+const img = (n: string) => `/demo/ocakbasi/${n}.webp`;
+
+const menu = [
+  {
+    id: 'ocak', t: 'Ocaktan', pic: 'adana', alt: 'Közlenmiş biber ve domatesle servis edilen Adana kebap',
+    items: [
+      ['Adana kebap', 'Zırhla çekilmiş kuzu, közlenmiş biber ve domates', 420],
+      ['Urfa kebap', 'Acısız, sumaklı soğan ve lavaşla', 420],
+      ['Kuzu şiş', 'Kuzu but, bir gece sütte dinlendirilir', 480],
+      ['Tavuk kanat', 'Nar ekşisi ve pul biberli', 340],
+      ['Pirzola', 'Dört parça kuzu pirzola, kekikli', 620],
+      ['Ciğer şiş', 'Kuyruk yağıyla, sabah taze gelir', 380],
+      ['Karışık ocak tabağı', 'İki kişilik: Adana, şiş, kanat, pirzola', 1150],
+    ],
+  },
+  {
+    id: 'meze', t: 'Mezeler', pic: 'sofra', alt: 'Masada mezeler, ara sıcaklar ve içecekler',
+    items: [
+      ['Haydari', 'Süzme yoğurt, nane, sarımsak', 120],
+      ['Acılı ezme', 'Bıçakla doğranır, her sabah', 110],
+      ['Babagannuş', 'Ateşte közlenmiş patlıcan, tahin', 130],
+      ['Muhammara', 'Ceviz, kırmızı biber, nar ekşisi', 140],
+      ['Şakşuka', 'Kızarmış patlıcan, domates sos', 125],
+      ['Humus', 'Sıcak tereyağı ve pastırmayla', 160],
+    ],
+  },
+  {
+    id: 'ara', t: 'Ara sıcaklar', pic: 'sis', alt: 'Kömür ateşinde pişen şişler ve soslar',
+    items: [
+      ['İçli köfte', 'Kızartma, iki adet', 150],
+      ['Fındık lahmacun', 'Odun fırınından, dört adet', 180],
+      ['Kaşarlı mantar', 'Ocakta güveçte', 165],
+      ['Mercimek çorbası', 'Tereyağlı, limonla', 95],
+    ],
+  },
+  {
+    id: 'tatli', t: 'Tatlılar', pic: 'baklava', alt: 'Fıstıklı baklava dilimleri',
+    items: [
+      ['Fıstıklı baklava', 'Dört dilim, Antep fıstığıyla', 240],
+      ['Künefe', 'Hatay peyniriyle, ocakta pişer', 220],
+      ['Fırın sütlaç', 'Tarçınlı, toprak kapta', 120],
+      ['Ayva tatlısı', 'Kaymakla, mevsiminde', 150],
+    ],
+  },
+  {
+    id: 'icecek', t: 'İçecekler', pic: 'hero', alt: 'İnce belli bardakta çay ve kebap tabağı',
+    items: [
+      ['Yayık ayran', 'Bakır maşrapada', 60],
+      ['Şalgam', 'Acılı ya da acısız', 55],
+      ['Ocak çayı', 'Demlikte, ince belli bardakta', 35],
+      ['Türk kahvesi', 'Közde pişer, lokumla', 90],
+      ['Taze nar suyu', 'Mevsiminde', 110],
+    ],
+  },
+];
+---
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Köz Ocakbaşı · Kebap ve meze</title>
+  <meta name="description" content="Kömür ateşinde kebap, ev yapımı mezeler ve odun fırınından lavaş. Masanızı WhatsApp’tan ayırtın." />
+  <meta property="og:title" content="İşletmeniz için hazırlanan restoran sitesi örneği" />
+  <meta property="og:description" content="theviacoder Studio · Telefonda açıp göz atın, 1 dakika sürer." />
+  <meta property="og:image" content="https://theviacoder.com/assets/image/work/demo-ocakbasi.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231c1d18'/><path d='M32 10c6 9 14 14 14 26a14 14 0 0 1-28 0c0-7 4-11 7-15 1 5 3 7 6 8-2-7-1-13 1-19Z' fill='%23d0915a'/></svg>" />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body class="koz">
+  <header class="hdr">
+    <div class="w hdr__in">
+      <a class="brand" href="#"><span data-p="ad">Köz Ocakbaşı</span></a>
+      <nav class="nav" aria-label="Ana menü"><a href="#menu">Menü</a><a href="#ocak">Ocak</a><a href="#mekan">Mekân</a><a href="#rezervasyon">Rezervasyon</a></nav>
+      <a class="btn btn--copper" href="#rezervasyon">Masa ayırt</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img class="hero__img" src={img('hero')} alt="Kebap tabağı, lavaş ve ince belli bardakta çay" fetchpriority="high" />
+      <div class="w hero__in">
+        <h1 data-in>Kömür ateşinde, usta elinde.</h1>
+        <p class="hero__lead" data-in style="--d:.1s"><span data-p="sehir">Kütahya</span><span data-loc>’da</span> ocakbaşı: zırhla çekilmiş kebap, her sabah hazırlanan mezeler ve odun fırınından lavaş.</p>
+        <div class="hero__cta" data-in style="--d:.18s">
+          <a class="btn btn--copper btn--lg" href="#rezervasyon">Masa ayırt</a>
+          <a class="btn btn--light btn--lg" href="#menu">Menüye bak</a>
+        </div>
+      </div>
+      <dl class="w hero__info" data-in style="--d:.26s">
+        <div><dt>Her gün</dt><dd>12:00–00:00</dd></div>
+        <div><dt>Ocak yanıyor</dt><dd>17:00’den itibaren</dd></div>
+        <div><dt>Telefon</dt><dd><a href="tel:+905303922283" data-p-tel><span data-p="tel">0530 392 22 83</span></a></dd></div>
+      </dl>
+    </section>
+
+    <section class="menu" id="menu">
+      <div class="w">
+        <div class="menu__head">
+          <h2 data-in>Menü</h2>
+          <p data-in style="--d:.06s">Fiyatlara servis dahildir. Ocaktan gelen her tabak közlenmiş biber, domates, soğan salatası ve lavaşla gelir.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Menü bölümleri" data-in>
+          {menu.map((m, i) => <button role="tab" type="button" id={`tab-${m.id}`} aria-controls={`pane-${m.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{m.t}</button>)}
+        </div>
+        <div class="menu__body">
+          <figure class="menu__pic" data-in>
+            {menu.map((m, i) => <img src={img(m.pic)} alt={m.alt} data-pic={m.id} class={i === 0 ? 'on' : ''} loading={i === 0 ? 'eager' : 'lazy'} />)}
+          </figure>
+          <div class="menu__panes">
+            {menu.map((m, i) => (
+              <ul class="menu__list" role="tabpanel" id={`pane-${m.id}`} aria-labelledby={`tab-${m.id}`} hidden={i !== 0}>
+                {m.items.map(([n, d, p]) => (
+                  <li><div><h3>{n}</h3><p>{d}</p></div><span class="price">{p}<small> ₺</small></span></li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fire" id="ocak">
+      <div class="fire__pic" data-in><img src={img('sini')} alt="Bakır sinide karışık ızgara, kebaplar ve garnitür" loading="lazy" /></div>
+      <div class="fire__text">
+        <h2 data-in>Ocak akşam beşte yanar.</h2>
+        <p data-in style="--d:.06s">Meşe kömürü kor olana kadar bekleriz; kebap alevde değil, korda pişer. Kıymayı sabah zırhla çekeriz, makine kullanmayız. Lavaş hamuru gün içinde üç kez yoğrulur.</p>
+        <dl class="fire__facts" data-in style="--d:.12s">
+          <div><dt>Meşe kömürü</dt><dd>Her akşam 40 kg</dd></div>
+          <div><dt>Mezeler</dt><dd>Her sabah, aynı gün tüketilir</dd></div>
+          <div><dt>Et</dt><dd>Yerel kasaptan, günlük</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="place" id="mekan">
+      <div class="w">
+        <div class="place__head">
+          <h2 data-in>Mekân</h2>
+          <p data-in style="--d:.06s">Ocağın karşısında 40 kişilik salon, 12 kişilik kapalı loca ve yazın açılan teras. Doğum günü ve iş yemekleri için loca ayrıca ayırtılabilir.</p>
+        </div>
+        <div class="place__grid">
+          <figure class="p1" data-in><img src={img('kalabalik')} alt="Akşam saatinde kalabalık, sıcak ışıklı salon" loading="lazy" /><figcaption>Salon, cuma akşamı</figcaption></figure>
+          <figure class="p2" data-in style="--d:.06s"><img src={img('loca')} alt="Perdeli, loş ışıklı kapalı loca" loading="lazy" /><figcaption>Loca, 12 kişi</figcaption></figure>
+          <figure class="p3" data-in style="--d:.12s"><img src={img('salon')} alt="Turuncu koltuklu, ahşap masalı salon" loading="lazy" /><figcaption>Öğle saatleri</figcaption></figure>
+          <figure class="p4" data-in style="--d:.18s"><img src={img('kahvalti')} alt="Bakır tepside serpme kahvaltı" loading="lazy" /><figcaption>Pazar kahvaltısı, 09:00–13:00</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="book" id="rezervasyon">
+      <div class="w book__in">
+        <form class="book__form" id="rez">
+          <h2 data-in>Masa ayırtın</h2>
+          <p data-in style="--d:.06s">Bilgileri seçin, fişiniz yanda hazırlansın. WhatsApp’tan gönderdiğinizde masanızı onaylarız.</p>
+          <div class="row">
+            <label>Tarih<input type="date" name="tarih" required /></label>
+            <label>Saat
+              <select name="saat">{['12:30', '13:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30'].map((s) => <option selected={s === '20:00'}>{s}</option>)}</select>
+            </label>
+          </div>
+          <fieldset>
+            <legend>Kişi sayısı</legend>
+            <div class="stepper">
+              <button type="button" data-step="-1" aria-label="Bir kişi azalt">−</button>
+              <output name="kisi" id="kisi" aria-live="polite">4</output>
+              <button type="button" data-step="1" aria-label="Bir kişi ekle">+</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Nerede oturmak istersiniz?</legend>
+            <div class="chips">
+              {['Ocağın önü', 'Salon', 'Loca', 'Teras'].map((c, i) => <label class="chip"><input type="radio" name="alan" value={c} checked={i === 0} /><span>{c}</span></label>)}
+            </div>
+          </fieldset>
+          <label>Adınız<input name="ad" autocomplete="name" required placeholder="Ad soyad" /></label>
+          <label>Not (isteğe bağlı)<input name="not" placeholder="Doğum günü, bebek sandalyesi…" /></label>
+          <button class="btn btn--copper btn--lg" type="submit">WhatsApp’tan gönder</button>
+        </form>
+        <div class="ticket-wrap" data-in style="--d:.1s">
+          <div class="ticket" aria-live="polite">
+            <p class="ticket__name" data-p="ad">Köz Ocakbaşı</p>
+            <p class="ticket__sub">Rezervasyon fişi</p>
+            <dl>
+              <div><dt>Tarih</dt><dd id="f-tarih">—</dd></div>
+              <div><dt>Saat</dt><dd id="f-saat">20:00</dd></div>
+              <div><dt>Kişi</dt><dd id="f-kisi">4</dd></div>
+              <div><dt>Masa</dt><dd id="f-alan">Ocağın önü</dd></div>
+              <div><dt>Adına</dt><dd id="f-ad">—</dd></div>
+            </dl>
+            <p class="ticket__note" id="f-hint">Ocağın önündeki masalar 4 kişiye kadar.</p>
+            <p class="ticket__foot">Masanız 20 dakika tutulur.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="visit">
+      <div class="w visit__in">
+        <div>
+          <h2 data-in>Yol tarifi</h2>
+          <p class="visit__addr" data-in style="--d:.06s">Atatürk Bulvarı No: 112<br /><span data-p="sehir">Kütahya</span> Merkez</p>
+          <a class="btn btn--light btn--lg" href="https://www.google.com/maps/search/?api=1&query=ocakba%C5%9F%C4%B1" target="_blank" rel="noopener">Haritada aç</a>
+        </div>
+        <dl class="visit__hours" data-in>
+          <div><dt>Öğle</dt><dd>12:00–16:00</dd></div>
+          <div><dt>Akşam ve ocak</dt><dd>17:00–00:00</dd></div>
+          <div><dt>Pazar kahvaltısı</dt><dd>09:00–13:00</dd></div>
+          <div><dt>Paket servis</dt><dd>WhatsApp’tan, 3 km içinde</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr">
+    <div class="w">
+      <p class="ftr__name" data-p="ad">Köz Ocakbaşı</p>
+      <div class="ftr__row">
+        <p>© 2026 <span data-p="ad">Köz Ocakbaşı</span></p>
+        <p><a href="/kvkk/">KVKK aydınlatma metni</a></p>
+        <p>Fotoğraflar: Unsplash. Site: <a href="/" target="_blank">theviacoder Studio</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <a class="wa-sink" href={wa} data-p-wa hidden aria-hidden="true" tabindex="-1">wa</a>
+  <DemoKit paket="esnaf" accent="#c98a4b" ink="#1c1d18" />
+
+  <script>
+    // Menü sekmeleri
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs [role=tab]')];
+    const pics = [...document.querySelectorAll<HTMLImageElement>('[data-pic]')];
+    function show(t: HTMLButtonElement) {
+      tabs.forEach((b) => {
+        const on = b === t;
+        b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+        document.getElementById(b.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+      const id = t.id.replace('tab-', '');
+      pics.forEach((p) => p.classList.toggle('on', p.dataset.pic === id));
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n); }
+      });
+    });
+
+    // Rezervasyon fişi
+    const form = document.getElementById('rez') as HTMLFormElement;
+    const out = document.getElementById('kisi') as HTMLOutputElement;
+    const date = form.elements.namedItem('tarih') as HTMLInputElement;
+    const today = new Date(); const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    date.min = iso(today); date.value = iso(new Date(today.getTime() + 864e5));
+    let kisi = 4;
+    const hints: Record<string, (n: number) => string> = {
+      'Ocağın önü': (n) => (n > 4 ? 'Ocağın önü 4 kişiye kadar; size yan yana iki masa birleştiririz.' : 'Ocağın önündeki masalar 4 kişiye kadar.'),
+      Salon: () => 'Salonda pencere kenarı için not bırakabilirsiniz.',
+      Loca: (n) => (n < 6 ? 'Loca 6–12 kişilik gruplar için ayrılır.' : 'Loca kapalı ve sessizdir, 12 kişiye kadar.'),
+      Teras: () => 'Teras mayıs–eylül arası açıktır.',
+    };
+    const fmt = (v: string) => v ? new Date(v + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) : '—';
+    const $ = (id: string) => document.getElementById(id)!;
+    function sync() {
+      const f = new FormData(form);
+      $('f-tarih').textContent = fmt(String(f.get('tarih') || ''));
+      $('f-saat').textContent = String(f.get('saat'));
+      $('f-kisi').textContent = String(kisi);
+      $('f-alan').textContent = String(f.get('alan'));
+      $('f-ad').textContent = String(f.get('ad') || '—');
+      $('f-hint').textContent = hints[String(f.get('alan'))](kisi);
+      out.value = String(kisi);
+    }
+    form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => { kisi = Math.min(20, Math.max(1, kisi + +b.dataset.step!)); sync(); }));
+    form.addEventListener('input', sync);
+    form.addEventListener('change', sync);
+    sync();
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const msg = `Merhaba, masa ayırtmak istiyorum.\nTarih: ${fmt(String(f.get('tarih')))}\nSaat: ${f.get('saat')}\nKişi: ${kisi}\nMasa: ${f.get('alan')}\nAd: ${f.get('ad')}${f.get('not') ? `\nNot: ${f.get('not')}` : ''}`;
+      const u = new URL((document.querySelector('.wa-sink') as HTMLAnchorElement).href);
+      u.searchParams.set('text', msg);
+      window.open(u.toString(), '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
+
+<style is:global>
+  .koz {
+    --ground: #1c1d18; --raise: #26281f; --raise-2: #30322a; --ink: #f1e8d8; --ink-2: #c3b8a4; --copper: #d0915a; --copper-d: #b9773f; --paper: #f4ecdd; --paper-ink: #24211b;
+    margin: 0; background: var(--ground); color: var(--ink);
+    font: 400 1.0625rem/1.6 'Barlow', system-ui, sans-serif;
+  }
+  .koz *, .koz *::before, .koz *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  :where(.koz) img { display: block; max-width: 100%; }
+  :where(.koz) a { color: inherit; }
+  :where(.koz) :where(h1, h2, h3) { margin: 0; font-family: 'Oswald Variable', sans-serif; font-weight: 500; letter-spacing: -0.01em; line-height: 1.02; }
+  :where(.koz) h2 { font-size: clamp(2.6rem, 5.4vw, 4.8rem); }
+  :where(.koz) p { margin: 0; }
+  .w { width: min(100% - 2.5rem, 1320px); margin-inline: auto; }
+  :focus-visible { outline: 3px solid var(--copper); outline-offset: 3px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.7rem 1.25rem; border-radius: 0; font: 600 0.98rem/1 'Barlow', sans-serif; text-decoration: none; border: 0; cursor: pointer; transition: background-color .2s, color .2s, transform .15s; white-space: nowrap; }
+  .btn:active { transform: translateY(1px); }
+  .btn--lg { padding: 1.05rem 1.7rem; font-size: 1.05rem; }
+  .btn--copper { background: var(--copper); color: #1c1d18; }
+  .btn--copper:hover { background: var(--ink); }
+  .btn--light { background: var(--ink); color: #1c1d18; }
+  .btn--light:hover { background: var(--copper); }
+
+  /* Header */
+  .hdr { position: absolute; inset: 0 0 auto; z-index: 20; }
+  .hdr__in { display: flex; align-items: center; gap: 2.5rem; height: 88px; }
+  .brand { font-family: 'Oswald Variable', sans-serif; font-size: 1.7rem; text-decoration: none; }
+  .nav { display: flex; gap: 2rem; margin-left: auto; font-weight: 500; }
+  .nav a { text-decoration: none; opacity: .9; }
+  .nav a:hover { color: var(--copper); }
+
+  /* Hero */
+  .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding-top: 120px; }
+  .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: brightness(.46) saturate(1.05); animation: slow 22s ease-out both; }
+  @keyframes slow { from { transform: scale(1.08); } to { transform: scale(1); } }
+  .hero__in { position: relative; z-index: 2; padding-bottom: 2.5rem; }
+  .hero h1 { font-size: clamp(3.4rem, 8.2vw, 8.4rem); line-height: 0.95; letter-spacing: -0.025em; max-width: 13ch; }
+  .hero__lead { margin-top: 1.8rem; font-size: 1.3rem; max-width: 40ch; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.2rem; }
+  .hero__info { position: relative; z-index: 2; display: flex; gap: 4rem; margin: 0 auto; padding: 1.6rem 0 2.2rem; }
+  .hero__info dt { color: var(--ink-2); font-size: 0.92rem; }
+  .hero__info dd { margin: 0.2rem 0 0; font-weight: 600; font-size: 1.15rem; }
+  .hero__info a { text-decoration: none; }
+
+  /* Menu */
+  .menu { padding: 9rem 0; }
+  .menu__head { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: end; }
+  .menu__head p { color: var(--ink-2); max-width: 46ch; font-size: 1.1rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 3rem 0 2.5rem; }
+  .tabs button { font: 600 1.02rem/1 'Barlow', sans-serif; padding: 0.9rem 1.3rem; border: 0; background: var(--raise); color: var(--ink); cursor: pointer; transition: background-color .2s, color .2s; }
+  .tabs button:hover { background: var(--raise-2); }
+  .tabs button[aria-selected='true'] { background: var(--copper); color: #1c1d18; }
+  .menu__body { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 4rem; align-items: start; }
+  .menu__pic { position: sticky; top: 2rem; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--raise); }
+  .menu__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity .5s, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .menu__pic img.on { opacity: 1; transform: none; }
+  .menu__list { list-style: none; margin: 0; padding: 0; }
+  .menu__list li { display: flex; justify-content: space-between; align-items: baseline; gap: 2rem; padding: 1.25rem 0; }
+  .menu__list li + li { box-shadow: 0 -1px 0 0 var(--raise-2); }
+  .menu__list h3 { font-size: clamp(1.5rem, 2.2vw, 1.9rem); }
+  .menu__list p { margin-top: 0.3rem; color: var(--ink-2); }
+  .price { font-family: 'Oswald Variable', sans-serif; font-size: 1.7rem; color: var(--copper); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .price small { font-family: 'Barlow', sans-serif; font-size: 1rem; }
+
+  /* Fire */
+  .fire { display: grid; grid-template-columns: 1.1fr 0.9fr; background: var(--raise); }
+  .fire__pic { min-height: 720px; position: relative; overflow: hidden; }
+  .fire__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fire__text { padding: 7rem clamp(1.25rem, 5vw, 6rem); display: flex; flex-direction: column; justify-content: center; }
+  .fire__text h2 { max-width: 11ch; }
+  .fire__text > p { margin-top: 1.8rem; font-size: 1.15rem; max-width: 44ch; }
+  .fire__facts { margin: 2.8rem 0 0; display: grid; gap: 1.4rem; }
+  .fire__facts dt { font-family: 'Oswald Variable', sans-serif; font-size: 1.6rem; color: var(--copper); }
+  .fire__facts dd { margin: 0.1rem 0 0; color: var(--ink-2); }
+
+  /* Place */
+  .place { padding: 9rem 0; }
+  .place__head { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: end; margin-bottom: 3rem; }
+  .place__head p { color: var(--ink-2); font-size: 1.1rem; max-width: 50ch; }
+  .place__grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 320px 320px; gap: 0.8rem; }
+  .place__grid figure { position: relative; margin: 0; overflow: hidden; }
+  .place__grid img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  .place__grid figure:hover img { transform: scale(1.04); }
+  .place__grid figcaption { position: absolute; left: 0; bottom: 0; padding: 0.55rem 0.9rem; background: var(--ground); font-size: 0.92rem; }
+  .p1 { grid-row: span 2; } .p4 { grid-column: span 2; }
+
+  /* Booking */
+  .book { background: var(--copper); color: #1c1d18; padding: 8rem 0; }
+  .book__in { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 5rem; align-items: center; }
+  .book__form { display: grid; gap: 1.2rem; }
+  .book__form > p { font-size: 1.12rem; max-width: 44ch; margin-bottom: 0.6rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .book label { display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.95rem; }
+  .book input, .book select { font: 500 1.05rem 'Barlow', sans-serif; padding: 0.9rem 1rem; border: 0; background: #e7b689; color: #1c1d18; border-radius: 0; }
+  .book input::placeholder { color: #6e4f33; }
+  .book input:focus, .book select:focus { outline: 3px solid #1c1d18; outline-offset: 0; }
+  .book fieldset { border: 0; padding: 0; margin: 0; }
+  .book legend { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.5rem; }
+  .stepper { display: inline-flex; align-items: center; background: #e7b689; }
+  .stepper button { width: 52px; height: 52px; border: 0; background: transparent; font-size: 1.5rem; cursor: pointer; color: #1c1d18; }
+  .stepper button:hover { background: #1c1d18; color: var(--copper); }
+  .stepper output { min-width: 3ch; text-align: center; font-family: 'Oswald Variable', sans-serif; font-size: 1.6rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { display: inline-flex !important; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { padding: 0.7rem 1.1rem; background: #e7b689; cursor: pointer; font-weight: 600; transition: background-color .2s, color .2s; }
+  .chip input:checked + span { background: #1c1d18; color: var(--ink); }
+  .chip input:focus-visible + span { outline: 3px solid #1c1d18; outline-offset: 2px; }
+  .book .btn--copper { background: #1c1d18; color: var(--ink); justify-self: start; margin-top: 0.6rem; }
+  .book .btn--copper:hover { background: var(--paper); color: #1c1d18; }
+  .ticket-wrap { display: grid; place-items: center; }
+  .ticket { position: relative; width: min(100%, 380px); background: var(--paper); color: var(--paper-ink); padding: 2.2rem 2rem 2.6rem; rotate: 1.5deg;
+    -webkit-mask: radial-gradient(circle 9px at 50% 100%, transparent 98%, #000) 0 0 / 22px 100% repeat-x; mask: radial-gradient(circle 9px at 50% 100%, transparent 98%, #000) 0 0 / 22px 100% repeat-x; }
+  .ticket__name { font-family: 'Oswald Variable', sans-serif; font-size: 2rem; text-align: center; line-height: 1.1; }
+  .ticket__sub { text-align: center; margin-top: 0.3rem; color: #6b6253; }
+  .ticket dl { margin: 1.6rem 0 0; display: grid; gap: 0.7rem; padding: 1.2rem 0; background: linear-gradient(90deg, #cfc4ae 50%, transparent 0) 0 0 / 10px 2px repeat-x, linear-gradient(90deg, #cfc4ae 50%, transparent 0) 0 100% / 10px 2px repeat-x; }
+  .ticket dl div { display: flex; justify-content: space-between; gap: 1rem; }
+  .ticket dt { color: #6b6253; }
+  .ticket dd { margin: 0; font-weight: 700; text-align: right; }
+  .ticket__note { margin-top: 1.2rem; font-size: 0.95rem; }
+  .ticket__foot { margin-top: 0.8rem; font-size: 0.88rem; color: #6b6253; text-align: center; }
+
+  /* Visit */
+  .visit { padding: 8rem 0; }
+  .visit__in { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .visit__addr { margin: 1.5rem 0 2rem; font-size: 1.5rem; line-height: 1.4; }
+  .visit__hours { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
+  .visit__hours dt { color: var(--ink-2); }
+  .visit__hours dd { margin: 0.25rem 0 0; font-family: 'Oswald Variable', sans-serif; font-size: 1.7rem; }
+
+  /* Footer */
+  .ftr { background: var(--raise); padding: 4rem 0 6rem; color: var(--ink-2); }
+  .ftr__name { font-family: 'Oswald Variable', sans-serif; font-size: clamp(3.5rem, 12.5vw, 12.5rem); line-height: 0.95; color: var(--ink); white-space: nowrap; letter-spacing: -0.03em; }
+  .ftr__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; font-size: 0.92rem; }
+
+  .js [data-in] { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.7,.2,1) var(--d, 0s), transform .8s cubic-bezier(.2,.7,.2,1) var(--d, 0s); }
+  .js [data-in].in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-in] { opacity: 1; transform: none; transition: none; }
+    .hero__img { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  @media (max-width: 1024px) {
+    .nav { display: none; }
+    .hdr__in { justify-content: space-between; }
+    .menu__head, .menu__body, .place__head, .book__in, .visit__in { grid-template-columns: 1fr; gap: 2.5rem; }
+    .menu__pic { position: relative; top: 0; aspect-ratio: 16 / 10; }
+    .fire { grid-template-columns: 1fr; }
+    .fire__pic { min-height: 420px; }
+    .fire__text { padding: 5rem 1.25rem; }
+    .menu, .place, .book, .visit { padding: 6rem 0; }
+    .hero__info { gap: 2rem; flex-wrap: wrap; }
+  }
+  @media (max-width: 640px) {
+    .w { width: calc(100% - 2rem); }
+    .hdr__in { height: 72px; }
+    .brand { font-size: 1.35rem; }
+    .hdr .btn { padding: 0.6rem 0.9rem; font-size: 0.9rem; }
+    .hero h1 { font-size: 3.3rem; }
+    .hero__lead { font-size: 1.1rem; }
+    .hero__info { gap: 1.2rem 2rem; }
+    .hero__info dd { font-size: 1rem; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding-inline: 1rem; scrollbar-width: none; }
+    .tabs button { flex: none; }
+    .menu__list li { gap: 1rem; }
+    .price { font-size: 1.35rem; }
+    .place__grid { grid-template-columns: 1fr 1fr; grid-template-rows: 260px 170px 170px; }
+    .p1 { grid-column: span 2; grid-row: auto; } .p4 { grid-column: span 2; }
+    .row { grid-template-columns: 1fr; }
+    .visit__hours { grid-template-columns: 1fr; gap: 1.2rem; }
+    .visit__hours dd { font-size: 1.4rem; }
+  }
+</style>

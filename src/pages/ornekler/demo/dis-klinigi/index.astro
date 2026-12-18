@@ -1,0 +1,536 @@
+---
+// Diş kliniği demosu (kurgusal işletme). Linkle kişiselleşir: ?ad=...&sehir=...&tel=05xx
+// Not: Sağlık hizmetlerinde fiyat, hasta yorumu ve üstünlük iddiası reklam sayılabilir; bu yüzden sayfada yok.
+import '@fontsource-variable/urbanist';
+import DemoKit from '../../../../components/demo/DemoKit.astro';
+
+const wa = 'https://wa.me/905303922283?text=' + encodeURIComponent('Merhaba, muayene randevusu almak istiyorum.');
+const img = (n: string) => `/demo/dis-klinigi/${n}.webp`;
+
+const treatments = [
+  { t: 'İmplant tedavisi', d: 'Eksik dişin yerine çene kemiğine titanyum vida yerleştirilir, üzerine kalıcı diş yapılır. Önce 3 boyutlu tomografiyle kemik ölçülür.', s: 'Genelde 2–3 seans, iyileşme 2–4 ay' },
+  { t: 'Ortodonti ve şeffaf plak', d: 'Çapraşık dişler ve kapanış bozuklukları tel ya da şeffaf plakla düzeltilir. Tedavi boyunca ayda bir kontrol yapılır.', s: 'Ortalama 12–24 ay' },
+  { t: 'Kanal tedavisi', d: 'Diş sinirine ulaşan çürükte iltihaplı doku temizlenir, kanallar doldurulur. Diş çekilmeden korunur.', s: '1–2 seans' },
+  { t: 'Zirkonyum ve lamine kaplama', d: 'Renk, şekil ve aralık sorunları ince porselen ya da zirkonyum kaplamayla giderilir. Önce dijital gülüş tasarımı yapılır.', s: '2–3 seans, yaklaşık 1 hafta' },
+  { t: 'Diş beyazlatma', d: 'Klinikte uygulanan beyazlatma jeli ışıkla aktifleştirilir. Evde kullanım için kişiye özel plak da hazırlanır.', s: 'Tek seans, yaklaşık 1 saat' },
+  { t: 'Çocuk diş hekimliği', d: 'Süt dişlerinde koruyucu flor ve fissür örtücü uygulanır. İlk ziyaret tanışma ve alışma için ayrılır.', s: '6 ayda bir kontrol' },
+];
+
+const doctors = [
+  { n: 'Dt. Selin Aydın', r: 'Klinik sorumlusu, estetik diş hekimliği', e: 'Hacettepe Üniversitesi Diş Hekimliği Fakültesi' },
+  { n: 'Dr. Dt. Mert Kaya', r: 'Ağız, diş ve çene cerrahisi, implant', e: 'Ankara Üniversitesi, doktora' },
+  { n: 'Dt. Zeynep Er', r: 'Ortodonti ve çocuk hastalar', e: 'Ege Üniversitesi Diş Hekimliği Fakültesi' },
+];
+
+const visit = [
+  ['Randevu', 'WhatsApp’tan ya da telefonla size uygun saati seçersiniz. Ağrınız varsa aynı gün içinde yer açarız.'],
+  ['Muayene ve röntgen', 'Ağız içi muayene ve panoramik röntgen çekilir. Ne gördüğümüzü ekranda birlikte inceleriz.'],
+  ['Yazılı tedavi planı', 'Seçenekleri, seans sayısını ve süreyi yazılı olarak alırsınız. Karar için acele etmezsiniz.'],
+  ['Tedavi ve kontrol', 'Tedavi bittikten sonra kontrol tarihini biz hatırlatırız.'],
+];
+
+const faq = [
+  ['İlk muayene ne kadar sürer?', 'Röntgen dahil yaklaşık 30 dakika. Ağrı şikâyetinde gerekirse aynı seansta ilk müdahale yapılır.'],
+  ['İmplant herkese yapılabilir mi?', 'Kemik yeterliliği ve genel sağlık durumuna bağlıdır. Tomografi ve muayeneden sonra hekiminiz uygunluğu söyler.'],
+  ['Hangi sigortalarla anlaşmanız var?', 'Anlaşmalı olduğumuz özel sağlık sigortalarının güncel listesini WhatsApp’tan sorabilirsiniz.'],
+  ['Çocuğumu kaç yaşında getirmeliyim?', 'İlk diş çıktıktan sonra, en geç 1 yaşında. Erken tanışma, sonraki ziyaretleri kolaylaştırır.'],
+  ['Otopark var mı?', 'Binanın arkasında hastalarımıza ayrılmış ücretsiz otopark bulunur.'],
+];
+---
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Kardelen Diş · Ağız ve Diş Sağlığı</title>
+  <meta name="description" content="İmplant, ortodonti, kanal tedavisi, estetik ve çocuk diş hekimliği. Randevu için WhatsApp’tan yazın." />
+  <meta property="og:title" content="İşletmeniz için hazırlanan diş kliniği sitesi örneği" />
+  <meta property="og:description" content="theviacoder Studio · Telefonda açıp göz atın, 1 dakika sürer." />
+  <meta property="og:image" content="https://theviacoder.com/assets/image/work/demo-dis-klinigi.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e4a4d'/><path d='M20 18c-5 0-8 4-8 10 0 8 4 10 5 18 1 5 6 5 7 0l2-8c1-3 5-3 6 0l2 8c1 5 6 5 7 0 1-8 5-10 5-18 0-6-3-10-8-10-4 0-6 2-9 2s-5-2-9-2Z' fill='%23ffffff'/></svg>" />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body class="dent">
+  <header class="hdr">
+    <div class="w hdr__in">
+      <a class="brand" href="#">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6.5c-3 0-5 2.3-5 6 0 4.6 2.3 6 3 10.5.5 3 3.4 3 4 0l1.1-4.6c.5-1.8 3.3-1.8 3.8 0L18 23c.6 3 3.5 3 4 0 .7-4.5 3-5.9 3-10.5 0-3.7-2-6-5-6-2.4 0-3.6 1.2-5 1.2S12.4 6.5 10 6.5Z" /></svg>
+        <span data-p="ad">Kardelen Diş</span>
+      </a>
+      <nav class="nav" aria-label="Ana menü">
+        <a href="#tedaviler">Tedaviler</a><a href="#rehber">Diş rehberi</a><a href="#klinik">Klinik</a><a href="#hekimler">Hekimler</a><a href="#iletisim">İletişim</a>
+      </nav>
+      <a class="btn btn--ink" href={wa} data-p-wa target="_blank" rel="noopener">Randevu al</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="w hero__in">
+        <div class="hero__text">
+          <h1 data-in>Sakin bir klinik, dikkatli eller.</h1>
+          <p class="hero__lead" data-in style="--d:.08s"><span data-p="sehir">Kütahya</span><span data-loc>’da</span> implant, ortodonti, estetik ve çocuk diş hekimliği. Muayene randevunuzu WhatsApp’tan iki dakikada alın.</p>
+          <div class="hero__cta" data-in style="--d:.16s">
+            <a class="btn btn--ink btn--lg" href={wa} data-p-wa target="_blank" rel="noopener">Muayene randevusu al</a>
+            <a class="btn btn--line btn--lg" href="tel:+905303922283" data-p-tel>Hemen ara</a>
+          </div>
+          <dl class="hero__facts" data-in style="--d:.24s">
+            <div><dt>Hafta içi</dt><dd>09:00–19:00</dd></div>
+            <div><dt>Cumartesi</dt><dd>10:00–16:00</dd></div>
+            <div><dt>Acil ağrı</dt><dd>Aynı gün</dd></div>
+          </dl>
+        </div>
+        <figure class="hero__pic">
+          <img src={img('hero')} alt="Diş hekimi, koltukta oturan hastaya tedaviyi anlatıyor" fetchpriority="high" />
+          <figcaption>Her tedaviden önce planı birlikte konuşuyoruz.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="treat" id="tedaviler">
+      <div class="w treat__in">
+        <div class="treat__side">
+          <h2 data-in>Tedaviler</h2>
+          <p data-in style="--d:.06s">Muayeneden sonra size uygun seçenekleri, seans sayısını ve süreyi yazılı olarak veriyoruz.</p>
+          <img data-in style="--d:.12s" src={img('implant')} alt="Çene modeli üzerinde implant ve kron örneği" loading="lazy" />
+        </div>
+        <ul class="treat__list">
+          {treatments.map((x, i) => (
+            <li data-in style={`--d:${i * 0.05}s`}>
+              <details open={i === 0}>
+                <summary><h3>{x.t}</h3><span class="treat__plus" aria-hidden="true"></span></summary>
+                <div class="treat__body"><p>{x.d}</p><p class="treat__time">{x.s}</p></div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="guide" id="rehber">
+      <div class="w guide__in">
+        <div class="guide__head">
+          <h2 data-in>Hangi dişiniz ağrıyor?</h2>
+          <p data-in style="--d:.06s">Şemada dişe dokunun. O dişte en sık görülen sorunları ve olası tedavileri gösterelim; randevu mesajınıza da diş numarasını ekleyelim.</p>
+        </div>
+        <div class="guide__grid">
+          <div class="arch" data-in>
+            <svg id="arch" viewBox="0 0 520 560" role="group" aria-label="Diş şeması: bir dişe dokunun"></svg>
+            <p class="arch__label arch__label--top">Üst çene</p>
+            <p class="arch__label arch__label--bot">Alt çene</p>
+          </div>
+          <div class="tooth" aria-live="polite">
+            <p class="tooth__no" id="t-no">16</p>
+            <h3 id="t-name">Üst sağ birinci büyük azı</h3>
+            <p id="t-role">Çiğnemenin büyük kısmını yapan, en geniş yüzeyli diş.</p>
+            <div class="tooth__cols">
+              <div><h4>Sık görülenler</h4><ul id="t-issues"></ul></div>
+              <div><h4>Olası tedaviler</h4><ul id="t-care"></ul></div>
+            </div>
+            <a class="btn btn--mint btn--lg" id="t-cta" href={wa} data-p-wa target="_blank" rel="noopener">Bu diş için randevu al</a>
+            <p class="tooth__note">Kesin tanı yalnızca muayene ve röntgenle konur.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="clinic" id="klinik">
+      <div class="w">
+        <div class="clinic__head">
+          <h2 data-in>Klinik</h2>
+          <p data-in style="--d:.06s">İki tedavi odası, ayrı sterilizasyon ünitesi ve panoramik röntgen. Bütün aletler her hastada yeniden sterilize edilir ya da tek kullanımlıktır.</p>
+        </div>
+        <div class="clinic__grid">
+          <figure class="c1" data-in><img src={img('oda')} alt="Aydınlık tedavi odası, diş ünitesi ve dolaplar" loading="lazy" /><figcaption>Tedavi odası 1</figcaption></figure>
+          <figure class="c2" data-in style="--d:.06s"><img src={img('bekleme')} alt="Siyah sandalyeli sade bekleme salonu" loading="lazy" /><figcaption>Bekleme salonu</figcaption></figure>
+          <figure class="c3" data-in style="--d:.12s"><img src={img('koltuk')} alt="Turuncu döşemeli diş ünitesi" loading="lazy" /><figcaption>Çocuk ve ortodonti odası</figcaption></figure>
+          <figure class="c4" data-in style="--d:.18s"><img src={img('muayene')} alt="Ayna ve sond ile ağız içi muayene" loading="lazy" /><figcaption>Kontrol muayenesi</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="docs" id="hekimler">
+      <div class="w docs__in">
+        <h2 data-in>Hekimlerimiz</h2>
+        <ul class="docs__list">
+          {doctors.map((d, i) => (
+            <li data-in style={`--d:${i * 0.06}s`}>
+              <span class="docs__mono" aria-hidden="true">{d.n.replace(/^(Dr\. )?Dt\. /, '').split(' ').map((w) => w[0]).join('')}</span>
+              <div><h3>{d.n}</h3><p>{d.r}</p><p class="docs__edu">{d.e}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="visit">
+      <div class="w visit__in">
+        <figure class="visit__pic" data-in><img src={img('gulus')} alt="Beyaz dişlerle gülümseyen bir kadının yakın çekimi" loading="lazy" /></figure>
+        <div>
+          <h2 data-in>İlk ziyaretiniz</h2>
+          <ol class="visit__steps">
+            {visit.map(([t, d], i) => (
+              <li data-in style={`--d:${i * 0.06}s`}><h3>{t}</h3><p>{d}</p></li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq">
+      <div class="w faq__in">
+        <h2 data-in>Sık sorulanlar</h2>
+        <div class="faq__list">
+          {faq.map(([q, a], i) => (
+            <details data-in style={`--d:${i * 0.04}s`}><summary>{q}<span class="treat__plus" aria-hidden="true"></span></summary><p>{a}</p></details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="iletisim">
+      <div class="w contact__in">
+        <div class="contact__info">
+          <h2 data-in>Randevu ve iletişim</h2>
+          <dl>
+            <div><dt>Adres</dt><dd>Cumhuriyet Caddesi No: 24, Kat 2<br /><span data-p="sehir">Kütahya</span> Merkez</dd></div>
+            <div><dt>Telefon</dt><dd><a href="tel:+905303922283" data-p-tel><span data-p="tel">0530 392 22 83</span></a></dd></div>
+            <div><dt>Çalışma saatleri</dt><dd>Pazartesi–Cuma 09:00–19:00<br />Cumartesi 10:00–16:00, Pazar kapalı</dd></div>
+          </dl>
+          <a class="contact__map" href="https://www.google.com/maps/search/?api=1&query=di%C5%9F+klini%C4%9Fi" target="_blank" rel="noopener">Haritada aç</a>
+        </div>
+        <form class="form" id="randevu" data-in>
+          <h3>Randevu talebi</h3>
+          <label>Adınız soyadınız<input name="ad" autocomplete="name" required /></label>
+          <label>Telefon<input name="tel" type="tel" autocomplete="tel" inputmode="tel" required /></label>
+          <label>Konu
+            <select name="konu">
+              <option>Muayene ve kontrol</option>
+              {treatments.map((x) => <option>{x.t}</option>)}
+              <option>Ağrı, acil</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>Size uygun zaman</legend>
+            <div class="chips">
+              {['Hafta içi sabah', 'Hafta içi akşam', 'Cumartesi'].map((c, i) => <label class="chip"><input type="radio" name="zaman" value={c} checked={i === 0} /><span>{c}</span></label>)}
+            </div>
+          </fieldset>
+          <button class="btn btn--ink btn--lg" type="submit">WhatsApp’tan gönder</button>
+          <p class="form__note">Mesajınız WhatsApp’ta hazır açılır, siz gönderirsiniz.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr">
+    <div class="w">
+      <p class="ftr__name" data-p="ad">Kardelen Diş</p>
+      <div class="ftr__row">
+        <p>© 2026 <span data-p="ad">Kardelen Diş</span>. Sorumlu diş hekimi: Dt. Selin Aydın</p>
+        <p><a href="/kvkk/">KVKK aydınlatma metni</a></p>
+        <p>Fotoğraflar: Unsplash. Site: <a href="/" target="_blank">theviacoder Studio</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <DemoKit paket="esnaf" accent="#2fc0a5" ink="#0f2a2c" />
+
+  <script>
+    // Diş şeması: FDI numaralı 32 diş, üst ve alt yay
+    type Kind = 'k1' | 'k2' | 'kopek' | 'ka' | 'ba' | 'yirmi';
+    const info: Record<Kind, { name: string; role: string; issues: string[]; care: string[] }> = {
+      k1: { name: 'orta kesici', role: 'Gülüşte en çok görünen diş; ısırmayı ve konuşmayı etkiler.', issues: ['Kırık ve kenar aşınması', 'Renk değişimi', 'Aralık (diastema)'], care: ['Kompozit dolgu', 'Lamine kaplama', 'Beyazlatma'] },
+      k2: { name: 'yan kesici', role: 'Orta kesiciyi destekler, gülüşün çizgisini belirler.', issues: ['Küçük ya da eksik yan kesici', 'Çapraşıklık', 'Ön yüz çürüğü'], care: ['Estetik dolgu', 'Ortodonti', 'İmplant ya da köprü'] },
+      kopek: { name: 'köpek dişi', role: 'En uzun köklü diş; çene hareketlerine yön verir.', issues: ['Gömülü kalma', 'Diş eti çekilmesi', 'Boyun aşınması'], care: ['Ortodontik çekim', 'Diş eti tedavisi', 'Boyun dolgusu'] },
+      ka: { name: 'küçük azı', role: 'Yiyeceği parçalar; ön ve arka dişler arasında köprü kurar.', issues: ['Ara yüz çürüğü', 'Hassasiyet', 'Ortodonti için çekim gerekebilir'], care: ['Dolgu', 'Kanal tedavisi', 'İnley ya da onley'] },
+      ba: { name: 'büyük azı', role: 'Çiğnemenin büyük kısmını yapan, en geniş yüzeyli diş.', issues: ['Derin çürük', 'Eski dolguda kırık', 'Sinire ulaşan ağrı'], care: ['Kanal tedavisi', 'Zirkonyum kron', 'İmplant'] },
+      yirmi: { name: 'yirmi yaş dişi', role: 'En arkadaki diş; çoğu zaman tam sürmez ve yer bulamaz.', issues: ['Yarı gömülü kalma', 'Diş eti iltihabı', 'Öndeki dişi itme'], care: ['Cerrahi çekim', 'Panoramik röntgenle takip'] },
+    };
+    const kinds: Kind[] = ['k1', 'k2', 'kopek', 'ka', 'ka', 'ba', 'ba', 'yirmi'];
+    const sizes = [16, 13, 14, 14, 14, 18, 17, 15];
+    const ord = ['birinci', 'ikinci', 'üçüncü'];
+    const quad: Record<number, string> = { 1: 'Üst sağ', 2: 'Üst sol', 3: 'Alt sol', 4: 'Alt sağ' };
+    const svg = document.getElementById('arch')!;
+    const NS = 'http://www.w3.org/2000/svg';
+    const cx = 260, rx = 178;
+    const buttons: SVGGElement[] = [];
+    for (const q of [1, 2, 3, 4]) {
+      const upper = q <= 2, right = q === 1 || q === 4;
+      // Diş yayı: elips üzerinde, dişler genişlikleri kadar yan yana dizilir
+      const cy = upper ? 262 : 298, ry = upper ? 212 : 200, ex = upper ? rx : rx - 10;
+      const sx = right ? -1 : 1; // hasta karşıda: sağ taraf ekranın solunda
+      const pt = (th: number) => [cx + sx * ex * Math.cos(th), upper ? cy - ry * Math.sin(th) : cy + ry * Math.sin(th)];
+      let th = Math.PI / 2, s = 0, target = 2;
+      for (let i = 0; i < 8; i++) {
+        target += sizes[i] + 2;
+        while (s < target) { const [a, b] = pt(th), [c, d] = pt(th - 0.002); s += Math.hypot(c - a, d - b); th -= 0.002; }
+        const [x, y] = pt(th);
+        const [x2, y2] = pt(th - 0.01);
+        const ang = (Math.atan2(y2 - y, x2 - x) * 180) / Math.PI;
+        target += sizes[i] + 2;
+        const no = `${q}${i + 1}`;
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'tt');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('role', 'button');
+        g.dataset.no = no; g.dataset.k = kinds[i]; g.dataset.i = String(i); g.dataset.q = String(q);
+        const r = sizes[i];
+        const shape = document.createElementNS(NS, 'rect');
+        shape.setAttribute('x', String(x - r)); shape.setAttribute('y', String(y - r * 0.9));
+        shape.setAttribute('width', String(r * 2)); shape.setAttribute('height', String(r * 1.8));
+        shape.setAttribute('rx', String(i < 3 ? r * 0.7 : r * 0.55));
+        shape.setAttribute('transform', `rotate(${ang} ${x} ${y})`);
+        const label = document.createElementNS(NS, 'text');
+        label.setAttribute('x', String(x)); label.setAttribute('y', String(y + 4.5));
+        label.textContent = no;
+        g.append(shape, label);
+        svg.append(g);
+        buttons.push(g);
+      }
+    }
+    const $ = (id: string) => document.getElementById(id)!;
+    const cta = $('t-cta') as HTMLAnchorElement;
+    const baseWa = cta.href;
+    function pick(g: SVGGElement) {
+      buttons.forEach((b) => b.classList.toggle('on', b === g));
+      const k = g.dataset.k as Kind, i = +g.dataset.i!, q = +g.dataset.q!;
+      const d = info[k];
+      const which = k === 'ka' ? ord[i - 3] + ' ' : k === 'ba' ? ord[i - 5] + ' ' : '';
+      const name = `${quad[q]} ${which}${d.name}`;
+      $('t-no').textContent = g.dataset.no!;
+      $('t-name').textContent = name;
+      $('t-role').textContent = d.role;
+      $('t-issues').innerHTML = d.issues.map((s) => `<li>${s}</li>`).join('');
+      $('t-care').innerHTML = d.care.map((s) => `<li>${s}</li>`).join('');
+      const u = new URL(cta.href || baseWa);
+      u.searchParams.set('text', `Merhaba, ${g.dataset.no} numaralı dişim (${name.toLocaleLowerCase('tr')}) için muayene randevusu almak istiyorum.`);
+      cta.href = u.toString();
+      g.setAttribute('aria-pressed', 'true');
+      buttons.forEach((b) => b !== g && b.setAttribute('aria-pressed', 'false'));
+    }
+    buttons.forEach((g) => {
+      g.setAttribute('aria-label', `Diş ${g.dataset.no}`);
+      g.addEventListener('click', () => pick(g));
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g); } });
+    });
+    pick(buttons.find((b) => b.dataset.no === '16')!);
+
+    // Randevu formu → WhatsApp
+    const form = document.getElementById('randevu') as HTMLFormElement;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const msg = `Merhaba, randevu almak istiyorum.\nAd: ${f.get('ad')}\nTelefon: ${f.get('tel')}\nKonu: ${f.get('konu')}\nUygun zaman: ${f.get('zaman')}`;
+      const u = new URL(cta.href); u.searchParams.set('text', msg);
+      window.open(u.toString(), '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
+
+<style is:global>
+  .dent {
+    --ground: #f4f7f6; --paper: #ffffff; --ink: #0f2a2c; --ink-2: #3f5a5c; --field: #0e4a4d; --field-2: #0b3c3f; --mint: #2fc0a5; --mint-soft: #d9f2ec;
+    margin: 0; background: var(--ground); color: var(--ink);
+    font: 500 1.0625rem/1.6 'Urbanist Variable', system-ui, sans-serif;
+  }
+  .dent *, .dent *::before, .dent *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  :where(.dent) img { display: block; max-width: 100%; }
+  :where(.dent) a { color: inherit; }
+  :where(.dent) :where(h1, h2, h3, h4) { margin: 0; font-weight: 600; letter-spacing: -0.025em; line-height: 1.05; }
+  :where(.dent) h2 { font-size: clamp(2.2rem, 4.6vw, 4rem); }
+  :where(.dent) h3 { font-size: 1.3rem; letter-spacing: -0.01em; line-height: 1.25; }
+  :where(.dent) p { margin: 0; }
+  .w { width: min(100% - 2.5rem, 1320px); margin-inline: auto; }
+  :focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.7rem 1.2rem; border-radius: 999px; font-weight: 600; font-size: 0.98rem; text-decoration: none; border: 2px solid transparent; cursor: pointer; transition: background-color .2s, color .2s, transform .2s; white-space: nowrap; font-family: inherit; }
+  .btn:active { transform: scale(0.97); }
+  .btn--lg { padding: 0.95rem 1.6rem; font-size: 1.05rem; }
+  .btn--ink { background: var(--field); color: #fff; }
+  .btn--ink:hover { background: var(--ink); }
+  .btn--line { border-color: var(--ink); color: var(--ink); }
+  .btn--line:hover { background: var(--ink); color: #fff; }
+  .btn--mint { background: var(--mint); color: var(--ink); }
+  .btn--mint:hover { background: #fff; }
+
+  /* Header */
+  .hdr { position: sticky; top: 0; z-index: 50; background: var(--ground); }
+  .hdr__in { display: flex; align-items: center; gap: 2rem; height: 76px; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; text-decoration: none; }
+  .brand__mark { width: 30px; height: 30px; fill: var(--field); }
+  .nav { display: flex; gap: 1.8rem; margin-left: auto; font-weight: 500; }
+  .nav a { text-decoration: none; padding: 0.3rem 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .25s; }
+  .nav a:hover { background-size: 100% 2px; }
+
+  /* Hero */
+  .hero { padding: 1.5rem 0 0; }
+  .hero__in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3.5rem; align-items: stretch; }
+  .hero__text { display: flex; flex-direction: column; justify-content: center; padding: 3rem 0 4rem; }
+  .hero h1 { font-size: clamp(3rem, 5.3vw, 5.4rem); letter-spacing: -0.045em; line-height: 0.95; }
+  .hero__lead { margin-top: 2rem; font-size: 1.25rem; max-width: 34ch; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.2rem; }
+  .hero__facts { display: flex; gap: 2.5rem; margin: 3rem 0 0; }
+  .hero__facts dt { font-size: 0.9rem; color: var(--ink-2); }
+  .hero__facts dd { margin: 0.15rem 0 0; font-weight: 600; font-size: 1.15rem; }
+  .hero__pic { position: relative; margin: 0; min-height: 640px; border-radius: 28px; overflow: hidden; }
+  .hero__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; animation: drift 18s ease-in-out infinite alternate; }
+  .hero__pic figcaption { position: absolute; left: 1.25rem; bottom: 1.25rem; padding: 0.7rem 1rem; border-radius: 14px; background: var(--paper); font-weight: 500; font-size: 0.95rem; }
+  @keyframes drift { to { transform: scale(1.06) translateX(-1.5%); } }
+
+  /* Treatments */
+  .treat { padding: 9rem 0; }
+  .treat__in { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 5rem; }
+  .treat__side { position: sticky; top: 110px; align-self: start; }
+  .treat__side p { margin-top: 1.2rem; max-width: 36ch; font-size: 1.15rem; }
+  .treat__side img { margin-top: 2.2rem; border-radius: 22px; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+  .treat__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .treat__list details { background: var(--paper); border-radius: 20px; padding: 0 1.75rem; transition: background-color .25s; }
+  .treat__list details[open] { background: var(--mint-soft); }
+  .dent summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem 0; }
+  .dent summary::-webkit-details-marker { display: none; }
+  .treat__list h3 { font-size: clamp(1.35rem, 2vw, 1.75rem); }
+  .treat__plus { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ground); }
+  .treat__plus::before, .treat__plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 2px; background: var(--ink); translate: -50% -50%; transition: rotate .3s; }
+  .treat__plus::after { rotate: 90deg; }
+  details[open] > summary .treat__plus::after { rotate: 0deg; }
+  details[open] > summary .treat__plus { background: var(--paper); }
+  .treat__body { padding: 0 0 1.75rem; display: grid; gap: 0.9rem; max-width: 60ch; }
+  .treat__time { font-weight: 600; color: var(--field); }
+
+  /* Guide (live tooth chart) */
+  .guide { background: var(--field); color: #fff; padding: 8rem 0; }
+  .guide__head { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: end; }
+  .guide__head p { font-size: 1.15rem; max-width: 46ch; color: #d6e7e6; }
+  .guide__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 4rem; align-items: center; }
+  .arch { position: relative; background: var(--field-2); border-radius: 28px; padding: 1.5rem; }
+  .arch svg { width: 100%; height: auto; display: block; }
+  .arch__label { position: absolute; left: 50%; translate: -50% 0; font-size: 0.9rem; color: #9cc3c1; }
+  .arch__label--top { top: 30%; } .arch__label--bot { top: 64%; }
+  .tt { cursor: pointer; outline: none; transform-box: fill-box; transform-origin: center; transition: transform .2s; }
+  .tt rect { fill: #f4f7f6; stroke: var(--field-2); stroke-width: 2; transition: fill .2s; }
+  .tt text { font: 600 11px 'Urbanist Variable', sans-serif; fill: var(--field); text-anchor: middle; pointer-events: none; }
+  .tt:hover rect { fill: var(--mint-soft); } .tt:hover { transform: scale(1.08); }
+  .tt:focus-visible rect { stroke: var(--mint); stroke-width: 3; }
+  .tt.on rect { fill: var(--mint); } .tt.on { transform: scale(1.14); }
+  .tooth__no { font-size: clamp(5rem, 10vw, 8.5rem); font-weight: 700; line-height: 0.85; letter-spacing: -0.06em; color: var(--mint); }
+  .tooth h3 { margin-top: 1rem; font-size: clamp(1.6rem, 2.6vw, 2.2rem); letter-spacing: -0.02em; }
+  .tooth > p { margin-top: 0.7rem; color: #d6e7e6; max-width: 44ch; }
+  .tooth__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0 2.2rem; }
+  .tooth h4 { font-size: 1rem; font-weight: 600; color: #9cc3c1; letter-spacing: 0; }
+  .tooth ul { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; font-size: 1.08rem; }
+  .tooth li::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); margin-right: 0.6rem; translate: 0 -2px; }
+  .tooth__note { margin-top: 1rem; font-size: 0.9rem; color: #9cc3c1; }
+
+  /* Clinic gallery */
+  .clinic { padding: 9rem 0 4rem; }
+  .clinic__head { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: end; margin-bottom: 3rem; }
+  .clinic__head p { font-size: 1.15rem; max-width: 48ch; }
+  .clinic__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: 300px 300px; gap: 1rem; }
+  .clinic__grid figure { position: relative; margin: 0; border-radius: 22px; overflow: hidden; }
+  .clinic__grid img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .clinic__grid figure:hover img { transform: scale(1.04); }
+  .clinic__grid figcaption { position: absolute; left: 1rem; bottom: 1rem; padding: 0.4rem 0.8rem; border-radius: 10px; background: var(--paper); font-size: 0.9rem; font-weight: 500; }
+  .c1 { grid-row: span 2; } .c2 { grid-column: span 2; }
+
+  /* Doctors */
+  .docs { padding: 6rem 0 9rem; }
+  .docs__in { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 4rem; }
+  .docs__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .docs__list li { display: flex; gap: 1.5rem; align-items: center; padding: 1.5rem; border-radius: 22px; background: var(--paper); }
+  .docs__mono { flex: none; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--mint-soft); color: var(--field); font-weight: 700; font-size: 1.6rem; letter-spacing: -0.03em; }
+  .docs__list h3 { font-size: 1.45rem; }
+  .docs__list p { margin-top: 0.2rem; }
+  .docs__edu { color: var(--ink-2); font-size: 0.95rem; }
+
+  /* First visit */
+  .visit { background: var(--paper); padding: 8rem 0; }
+  .visit__in { display: grid; grid-template-columns: 1fr 1.1fr; gap: 5rem; align-items: center; }
+  .visit__pic { margin: 0; border-radius: 28px; overflow: hidden; aspect-ratio: 4 / 5; }
+  .visit__pic img { width: 100%; height: 100%; object-fit: cover; }
+  .visit__steps { list-style: none; margin: 2.5rem 0 0; padding: 0; counter-reset: s; display: grid; gap: 2rem; }
+  .visit__steps li { counter-increment: s; display: grid; grid-template-columns: 56px 1fr; column-gap: 1.2rem; }
+  .visit__steps li::before { content: counter(s); grid-row: span 2; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--field); color: #fff; font-weight: 700; font-size: 1.3rem; }
+  .visit__steps p { margin-top: 0.35rem; max-width: 50ch; }
+
+  /* FAQ */
+  .faq { padding: 9rem 0; }
+  .faq__in { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 4rem; }
+  .faq__list { display: grid; gap: 0.6rem; }
+  .faq__list details { background: var(--paper); border-radius: 18px; padding: 0 1.5rem; }
+  .faq__list summary { font-weight: 600; font-size: 1.15rem; padding: 1.25rem 0; }
+  .faq__list details p { padding: 0 0 1.4rem; max-width: 60ch; }
+
+  /* Contact */
+  .contact { background: var(--ink); color: #fff; padding: 8rem 0; }
+  .contact__in { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; }
+  .contact dl { margin: 2.5rem 0 0; display: grid; gap: 1.6rem; }
+  .contact dt { color: #9cc3c1; font-size: 0.95rem; }
+  .contact dd { margin: 0.25rem 0 0; font-size: 1.25rem; font-weight: 500; }
+  .contact dd a { text-decoration: none; }
+  .contact__map { display: inline-block; margin-top: 2.2rem; font-weight: 600; color: var(--mint); text-underline-offset: 5px; }
+  .form { background: var(--paper); color: var(--ink); border-radius: 28px; padding: 2.5rem; display: grid; gap: 1.1rem; }
+  .form h3 { font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .form label { display: grid; gap: 0.4rem; font-weight: 500; font-size: 0.95rem; }
+  .form input, .form select { font: inherit; font-size: 1.05rem; padding: 0.85rem 1rem; border-radius: 14px; border: 2px solid #dbe5e3; background: var(--ground); color: var(--ink); }
+  .form input:focus, .form select:focus { border-color: var(--field); outline: none; }
+  .form fieldset { border: 0; padding: 0; margin: 0; }
+  .form legend { font-weight: 500; font-size: 0.95rem; margin-bottom: 0.5rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip { display: inline-flex !important; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { padding: 0.6rem 1rem; border-radius: 999px; background: var(--ground); cursor: pointer; font-weight: 500; transition: background-color .2s, color .2s; }
+  .chip input:checked + span { background: var(--field); color: #fff; }
+  .chip input:focus-visible + span { outline: 3px solid var(--mint); outline-offset: 2px; }
+  .form .btn { margin-top: 0.6rem; justify-self: start; }
+  .form__note { font-size: 0.9rem; color: var(--ink-2); }
+
+  /* Footer */
+  .ftr { background: var(--ink); color: #cfe0df; padding: 2rem 0 6rem; }
+  .ftr__name { font-size: clamp(3.5rem, 13vw, 13rem); font-weight: 700; letter-spacing: -0.06em; line-height: 0.9; color: #fff; white-space: nowrap; overflow: hidden; }
+  .ftr__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; font-size: 0.92rem; }
+
+  /* Entrance */
+  .js [data-in] { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.7,.2,1) var(--d, 0s), transform .7s cubic-bezier(.2,.7,.2,1) var(--d, 0s); }
+  .js [data-in].in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-in] { opacity: 1; transform: none; transition: none; }
+    .hero__pic img { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  @media (max-width: 1024px) {
+    .nav { display: none; }
+    .hdr__in { justify-content: space-between; }
+    .hero__in, .treat__in, .guide__head, .guide__grid, .clinic__head, .docs__in, .visit__in, .faq__in, .contact__in { grid-template-columns: 1fr; gap: 2.5rem; }
+    .hero__text { padding: 2rem 0 0; }
+    .hero__pic { min-height: 460px; }
+    .treat__side { position: static; }
+    .treat__side img { display: none; }
+    .treat, .clinic, .faq { padding: 6rem 0; }
+    .guide, .visit, .contact { padding: 6rem 0; }
+    .docs { padding: 2rem 0 6rem; }
+    .visit__pic { aspect-ratio: 16 / 10; }
+  }
+  @media (max-width: 640px) {
+    .w { width: calc(100% - 2rem); }
+    .hdr__in { height: 64px; }
+    .hdr .btn { padding: 0.55rem 0.95rem; font-size: 0.9rem; }
+    .hero h1 { font-size: 3.1rem; }
+    .hero__lead { font-size: 1.1rem; }
+    .hero__facts { gap: 1.4rem; }
+    .hero__facts dd { font-size: 1rem; }
+    .hero__pic { min-height: 360px; }
+    .treat__list details { padding: 0 1.2rem; }
+    .clinic__grid { grid-template-columns: 1fr 1fr; grid-template-rows: 240px 160px 160px; }
+    .c1 { grid-column: span 2; grid-row: auto; } .c2 { grid-column: auto; }
+    .tooth__cols { grid-template-columns: 1fr; gap: 1.2rem; }
+    .docs__mono { width: 60px; height: 60px; font-size: 1.2rem; }
+    .form { padding: 1.5rem; }
+    .arch { padding: 0.5rem; }
+  }
+</style>
